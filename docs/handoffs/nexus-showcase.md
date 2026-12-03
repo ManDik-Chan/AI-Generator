@@ -1,71 +1,102 @@
-# NEXUS technical showcase (integration preview)
+# NEXUS as a Project Registry project
 
-Branch `claude/nexus-showcase`, based on `main` at `5f14886`. 2026-12-03. Not pushed, not deployed.
+Branch `claude/nexus-showcase`, based on `main` at `5f14886`. 2026-12-03. Not pushed, not merged, not deployed.
+Production was inspected read-only; nothing was written to it.
 
-## What it adds
+## What changed
 
-Static public pages in AIG's existing shell (SiteHeader, SiteFooter, platform primitives, tokens):
+NEXUS is no longer a standalone `/showcase/nexus` section. It is mounted under the existing Projects system and
+opens only for a viewer whom the existing Project Registry returns the project to.
 
 | Route | Content |
 | --- | --- |
-| `/showcase/nexus` | Landing: the four experiences, the shared architecture, evidence legend and release pins |
-| `/showcase/nexus/operations` | 01 Warehouse Operations: live-console probe, recorded console screens, asserted request behaviors, host-preview results |
-| `/showcase/nexus/inventory` | 02 Inventory Service: layers with source anchors, ER diagram, CRUD and state machines, asserted inbound before/after stepper, SQL valuation, transaction-fault evidence |
-| `/showcase/nexus/dispatch` | 03 Dispatch Agent: benchmark (autonomous / fixed / no-tool), replay of recorded tool traces incl. both holdout failures, pipeline, live-run capture with follow-up and human confirmation, error codes |
-| `/showcase/nexus/digital-twin` | 04 Digital Twin: native renders, scene hierarchy, native frame sequence, single-variable comparisons with pixel metrics, shading formulas |
+| `/projects` | New "我的项目" section: the viewer's persisted Registry projects (name, summary, visibility, roles, draft state and revision). The existing sample projects stay below, labelled as samples. |
+| `/projects/nexus` | NEXUS project overview plus its Registry record (source, visibility, roles, draft revision, manifest version, link to `/developer/registry/projects/:id`) |
+| `/projects/nexus/{operations,inventory,dispatch,digital-twin}` | The four experiences from `d40e4d6`, unchanged in content |
+| `/projects/<other registry slug>` | Generic overview from the saved draft manifest and section outline |
 
-One entry point was added to the existing `/demos` page ("更多实验室"). The global header, sitemap and robots are
-unchanged; showcase pages carry `noindex, nofollow` until the owner approves a release.
+`/showcase/nexus` and its `/demos` link are removed; `/demos` is identical to `main` again. The five pages, components,
+data and 43 WebP assets from `d40e4d6` are reused. They moved to `features/nexus-showcase/pages/*` as components.
 
-Code: `app/showcase/nexus/**`, `features/nexus-showcase/**`, assets in `public/showcase/nexus/**` (43 WebP files, about 2.9 MB).
+### How access is decided
 
-## Evidence rules
+- `features/platform/registry-source.ts` (server-only) takes the access token from the viewer's Supabase session cookie.
+  It calls the existing read commands: `listRegistryProjects`, `getRegistryDraftHead` and `getRegistryDraft`.
+- Those commands verify the token with Supabase Auth and check the live `auth.sessions` row, live internal-operator
+  qualification with `READ_DRAFT`, and active project membership, in one serializable transaction.
+- No user ID, owner ID or email is accepted or hardcoded. There is no service-role read and no new SQL.
+- `/projects/[slug]` and `/projects/[slug]/[experience]` call `requireUser()` and then `getMyRegistryProjectBySlug`.
+  The experiences return 404 unless the Registry returns the `nexus` project to this viewer.
+- The experience content is application code bound to the immutable slug `nexus` (`features/nexus-showcase/project.ts`).
+  Slugs are unique and never reused, and only qualified operators can create projects.
+- Each refusal is shown as its own state: Registry disabled, not qualified, signed out, or unavailable. The page never
+  falls back to sample data, and sample projects are never presented as the viewer's.
 
-Every block is labeled as one of three kinds: **实时** (a request this page makes now), **记录** (frozen artifacts quoted
-by commit, file and hash) or **浏览器示意** (a browser redraw of recorded data, never presented as the implementation).
+### Unchanged
 
-| Data | Source (NEXUS repository) |
-| --- | --- |
-| Agent statistics and eight cases with traces | `evidence/phase-4/agent-benchmark.json`, SHA-256 `d96302e1…020b5e`, extracted verbatim into `features/nexus-showcase/data/agent-benchmark.ts` |
-| Native captures (12 × 1920×1080) | Re-rendered on 2026-12-03 with `tools/Measure-NexusGraphics.ps1` from the frozen Phase 4 `Nexus.exe` (SHA-256 `7091f2da…6814`, matches `evidence/phase-4/release.json`). All 12 frame hashes equal `evidence/phase-4/graphics/frame-differences.csv`. |
-| Native frame sequence (2 cameras × 8 times, 1280×720) | Same executable, `--verify --camera <c> --size 1280x720 --time <t>`; hashes recorded in `data/graphics.ts`. Frames, not a video. |
-| Console screenshots | `docs/frontend/evidence/phase-4/screens/*` and `docs/frontend/evidence/phase-5b/*` (real runtime captures) |
-| Inbound before/after values | Assertions of `tools/phase2.catalog.e2e.mjs` (passed per `evidence/phase-4/logs/backend-regression.txt`) |
-| Schema, rules, layers | `backend/sql/001–007`, `docs/phase2-stock-rules.md`, `evidence/phase-4/technical-evidence.md`, `source-index.md` |
+Registry backend (`features/registry/**`, `app/api/**`), migrations, RLS, grants, Auth/session/middleware, platform
+RBAC, `features/platform/source.ts` fixtures, feature-flag defaults, `next.config.ts`, CI and deployment config.
 
-## Integration decisions
+## Production state (read-only inspection, Supabase `ai-generator-v2`, 2026-12-03)
 
-- `/nexus/` stays reserved for the console ingress defined in NEXUS `docs/phase5b/host-integration.md`; the showcase lives
-  under `/showcase/nexus` so the two never collide.
-- The Vue console cannot render inside React pages and both apps deny framing, so "reuse" of the verified console is
-  through the ingress. `LiveConsoleProbe` calls `GET /nexus/api/v1/health` (same origin, `credentials: "omit"`) and
-  offers the live console or Agent only when the response is NEXUS's contract-2.0.0 health envelope.
-- No new infrastructure, backend, database, model hosting, rewrite or auth change. No change to `next.config.ts`.
+- `_prisma_migrations`: all 30 migrations finished, none rolled back, including all Registry migrations through
+  `20261103120000_registry_project_creation_receipts`. **No migration is required.**
+- Registry tables: 0 projects. `registry_private.internal_operators`: 0 rows.
+- The owner's Auth user exists and is confirmed, and their platform role is OWNER. The slug `nexus` is free.
+- Vercel: the connector was refused for the team scope, so production env flags and deployment state were not read.
 
-## Blockers
+## Activation (Owner actions, in order)
 
-1. **No live NEXUS behind this AIG build.** Live operations and live Agent runs need the `/nexus/` ingress to an approved
-   NEXUS host (WAR + MySQL + loopback worker + model). Until then the probe reports "此部署未接入 NEXUS" and the pages show
-   recorded material only. The ingress, staging and production decisions remain with the owner.
-2. **Recordings.** No native video exists in the evidence; motion is shown as native frame captures. AIG's report-only
-   CSP has `media-src 'none'`, so adding video later would need that policy reviewed.
+1. **Merge and deploy** this branch after CI passes. This is an owner decision.
+2. **Production flags (Vercel):** set these to `true`:
+   - `REGISTRY_INTERNAL_ACCESS_ENABLED`
+   - `REGISTRY_INTERNAL_READ_ENABLED`
+   - `REGISTRY_INTERNAL_READ_HTTP_ENABLED`
+   - `REGISTRY_INTERNAL_WRITE_HTTP_ENABLED`
+   - `REGISTRY_DRAFT_REVIEW_ENABLED`
+
+   Leave `REGISTRY_RELEASE_COMMANDS_ENABLED` and `REGISTRY_QUARANTINE_ENABLED` off.
+3. **Operator qualification (production data write, approval pending).** This is one transaction with no DDL. It is
+   reversed by setting `active = false`:
+
+   ```sql
+   insert into registry_private.internal_operators(subject_id, active, can_create, expires_at)
+     select id, true, true, '2027-03-03T00:00:00Z' from auth.users where lower(email) = lower('<owner email>');
+   insert into registry_private.operator_actions(subject_id, action, active, expires_at)
+     select u.id, a, true, '2027-03-03T00:00:00Z' from auth.users u, unnest(array['READ_DRAFT','EDIT_DRAFT']) a
+     where lower(u.email) = lower('<owner email>');
+   ```
+4. **Create the project as the owner.** Sign in, open `/developer/registry` → 创建项目, and use slug `nexus`. Creation is
+   PRIVATE, epoch/revision 1, with exactly one OWNER membership derived from the verified session.
+5. **Save the first draft.** Open the project's draft editor and switch to 完整 JSON. Paste
+   `docs/handoffs/nexus-registry-draft.json`, replace both
+   `00000000-0000-4000-8000-000000000000` with the real project ID, and save. The draft goes to rev 2.
+6. Open `/projects`: NEXUS is listed under 我的项目, and `/projects/nexus` leads to the four experiences.
+
+The draft template is produced by `features/nexus-showcase/registry-draft.ts` and checked by the Registry's own
+`validateDraftPayload`. It references no Registry assets, and its claims are SOURCE_IMPLEMENTED or DOCUMENTED, never
+EXPERIMENT_VERIFIED, because the evidence images ship with the app rather than as approved Registry assets.
+
+## Known limits
+
+- **Versioning.** The owner can save draft revisions. Sealing a version requires an approved review by an independent
+  reviewer, and the database rejects self-review. With one qualified account, NEXUS stays a draft (rev N). A second
+  reviewer account and `SUBMIT_REVIEW`/`DECIDE_REVIEW`/`SEAL_VERSION` grants would be a separate approval.
+- **Visibility.** The project is PRIVATE and Registry rows are readable only by qualified members. Other users see
+  neither the project nor its experiences.
+- **Live NEXUS.** `/nexus/` ingress remains unconnected. The live-console probe still reports "此部署未接入 NEXUS".
 
 ## Verification (local, this head)
 
 | Check | Result |
 | --- | --- |
-| `pnpm typecheck` | pass |
-| `pnpm lint` | pass, 0 warnings |
-| `pnpm test` | 216 files passed, 17 skipped (env-gated suites, unchanged); includes 13 new tests in `features/nexus-showcase/nexus-showcase.test.ts` |
-| `pnpm build` | pass; all five routes prerendered static |
-| HTTP smoke against `next start` on 127.0.0.1 | 200 for all five routes, `/demos`, WebP assets and `/_next/image`; `/nexus/api/v1/health` 404 (no ingress), as expected |
-| Visual check (owner-approved, one-off) | One headless Chromium, closed after use, full-page captures of all five routes at 1440 and 390 px against `next start` on 127.0.0.1:3107. No horizontal overflow. The only console errors are the expected health-probe 404s. |
+| `pnpm typecheck`, `pnpm lint` | pass |
+| `pnpm test` | 217 files passed, 17 skipped (env-gated, unchanged); 1724 tests passed. Includes `features/platform/registry-source.test.ts` (token-only reads, status mapping, no fallback, no draft read before first save) and the NEXUS route, gating and draft-validation tests |
+| `pnpm build` | pass |
 
-Fixes from the visual check: route-grid location labels no longer overlap the path or each other. ER cardinality labels
-no longer sit on their lines, and the inbound state column no longer overflows its box. The hierarchy chapter stacks its
-two native figures beside the scene tree. Below 1181 px, the ER diagram carries a horizontal-scroll hint and is a
-focusable scroll region.
-
-The owner lifted the local-browser suspension only for that single visual check; it remains in effect otherwise. Not
-performed: E2E or interaction tests in a browser, and CI browser gates (nothing pushed). The live branch of the probe was
-covered by unit tests only, not against a running NEXUS behind this origin.
+Not performed:
+- Registry integration against a real database. Docker was not running, so the disposable local Supabase stack could
+  not start; CI "Supabase Security Acceptance" covers the existing Registry commands.
+- Any check against production Registry data, because no project exists yet.
+- Local browser checks, because the owner's suspension is in effect again; the earlier approval covered one visual
+  check only.

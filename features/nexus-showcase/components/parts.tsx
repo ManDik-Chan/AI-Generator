@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Kicker, LoopArrow, delay } from "@/components/platform/primitives";
 import { evidenceKinds, type EvidenceKind } from "@/features/nexus-showcase/data/provenance";
-import { moduleBySlug, type ShowcaseModule } from "@/features/nexus-showcase/modules";
+import { moduleBySlug, SHOWCASE_BASE, type ShowcaseModule } from "@/features/nexus-showcase/modules";
 import { cn } from "@/lib/utils";
 
 /* Server-safe building blocks of the NEXUS showcase. */
@@ -115,8 +115,8 @@ export function Chapter({ id, index, title, lead, aside, children, className }: 
 export function ModulePager({ slug }: { slug: ShowcaseModule["slug"] }) {
   const { previous, next } = moduleBySlug(slug);
   const links = [
-    previous ? { href: previous.href, label: "上一个", title: `${previous.index} ${previous.name}` } : { href: "/showcase/nexus", label: "回到", title: "NEXUS 总览" },
-    next ? { href: next.href, label: "下一个", title: `${next.index} ${next.name}` } : { href: "/showcase/nexus", label: "回到", title: "NEXUS 总览" },
+    previous ? { href: previous.href, label: "上一个", title: `${previous.index} ${previous.name}` } : { href: SHOWCASE_BASE, label: "回到", title: "NEXUS 总览" },
+    next ? { href: next.href, label: "下一个", title: `${next.index} ${next.name}` } : { href: SHOWCASE_BASE, label: "回到", title: "NEXUS 总览" },
   ];
   return (
     <nav aria-label="继续浏览" className="mt-24 grid gap-0.5 min-[821px]:grid-cols-2">

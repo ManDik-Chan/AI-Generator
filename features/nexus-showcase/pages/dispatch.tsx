@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 
 import { BenchmarkChart, BenchmarkCounts } from "@/features/nexus-showcase/components/benchmark-chart";
 import { LiveConsoleProbe } from "@/features/nexus-showcase/components/live-console-probe";
@@ -8,8 +7,6 @@ import { agentBenchmark } from "@/features/nexus-showcase/data/agent-benchmark";
 import { moduleBySlug } from "@/features/nexus-showcase/modules";
 
 const { module } = moduleBySlug("dispatch");
-
-export const metadata: Metadata = { title: module.name, description: module.summary };
 
 const pipeline = [
   ["model", "decision", "本机模型读请求，只决定下一步：查库存、要补充，或拒绝。"],
@@ -28,7 +25,7 @@ const errors: [string, string][] = [
   ["Gateway 503 / 502 / 504", "worker 未启动、异常或超时：控制台给出说明，不暴露内部细节"],
 ];
 
-export default function DispatchPage() {
+export function NexusDispatch() {
   const { statistics: stats, hardware, parameters } = agentBenchmark;
   return (
     <div className={pageFrame}>

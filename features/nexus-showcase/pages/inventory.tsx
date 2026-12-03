@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 
 import { ErDiagram } from "@/features/nexus-showcase/components/er-diagram";
 import { InboundStepper } from "@/features/nexus-showcase/components/inbound-stepper";
@@ -7,8 +6,6 @@ import { capacityRollback, constraints, endpoints, layers, thresholdRun, transfe
 import { moduleBySlug } from "@/features/nexus-showcase/modules";
 
 const { module } = moduleBySlug("inventory");
-
-export const metadata: Metadata = { title: module.name, description: module.summary };
 
 const lifecycle = [
   ["DRAFT", "草稿", "创建者或管理员可改、可作废；不写库存"],
@@ -24,7 +21,7 @@ const transfer = [
   ["COMPLETED", "一个事务：借贷两侧库存、两条流水、释放预留"],
 ];
 
-export default function InventoryPage() {
+export function NexusInventory() {
   return (
     <div className={pageFrame}>
       <ModuleHeader module={module} />

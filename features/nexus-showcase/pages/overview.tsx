@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,8 +8,6 @@ import { release, stack } from "@/features/nexus-showcase/data/provenance";
 import { showcaseModules } from "@/features/nexus-showcase/modules";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: { absolute: "NEXUS 技术展示 · AI-Generator" } };
-
 const flow = [
   { name: "Vue 控制台", detail: "/nexus/ · 承载令牌只在内存" },
   { name: "Spring MVC", detail: "/nexus/api/v1 · 角色与校验" },
@@ -18,13 +16,15 @@ const flow = [
   { name: "MySQL 8.4", detail: "InnoDB · CHECK 约束" },
 ];
 
-export default function NexusShowcasePage() {
+/** The NEXUS project overview. `projectFacts` is the Registry record this page belongs to. */
+export function NexusOverview({ projectFacts }: { projectFacts?: ReactNode }) {
   return (
+    <>
     <div className={pageFrame}>
       <header className="grid gap-10 pb-16 pt-10 min-[1181px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] min-[1181px]:items-end min-[1181px]:pb-24 min-[1181px]:pt-16">
         <div className="min-w-0">
           <div className="enter flex flex-wrap items-center gap-2">
-            <Kicker>技术展示 · 仓储智能调度</Kicker>
+            <Kicker>项目 · 仓储智能调度</Kicker>
             <span className="font-code text-[.75rem] text-muted-foreground">{release.name}</span>
           </div>
           <h1 className="mt-6 text-[clamp(4rem,11vw,10rem)] font-medium leading-[.86] tracking-[-.065em]">
@@ -47,7 +47,9 @@ export default function NexusShowcasePage() {
           </figcaption>
         </figure>
       </header>
-
+    </div>
+    {projectFacts ? <div className="mb-16">{projectFacts}</div> : null}
+    <div className={pageFrame}>
       <section aria-labelledby="experiences">
         <h2 className="sr-only" id="experiences">四个技术体验</h2>
         <ol className="border-t border-foreground">
@@ -124,5 +126,6 @@ export default function NexusShowcasePage() {
       </section>
       <div className="h-24" />
     </div>
+    </>
   );
 }

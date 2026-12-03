@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 
 import { FrameScrubber } from "@/features/nexus-showcase/components/frame-scrubber";
@@ -10,8 +9,6 @@ import { moduleBySlug } from "@/features/nexus-showcase/modules";
 import { cn } from "@/lib/utils";
 
 const { module } = moduleBySlug("digital-twin");
-
-export const metadata: Metadata = { title: module.name, description: module.summary };
 
 /** The sample task path in warehouse-demo.json, as the native renderer animates it. */
 const samplePath = [[2, 3], [2, 2], [3, 2], [4, 2], [5, 2], [5, 3], [5, 4]] as const;
@@ -26,7 +23,7 @@ const controls: [string, string][] = [
   ["空格 · R · Esc", "暂停 · 重置播放 · 退出"],
 ];
 
-export default function DigitalTwinPage() {
+export function NexusDigitalTwin() {
   return (
     <div className={pageFrame}>
       <ModuleHeader module={module} />

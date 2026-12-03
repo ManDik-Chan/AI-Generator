@@ -9,12 +9,13 @@ import { comparisons, frameRow, frameRows, sequenceTimes } from "@/features/nexu
 import { inboundSteps, relations, tables } from "@/features/nexus-showcase/data/inventory";
 import { scene } from "@/features/nexus-showcase/data/scene";
 import { LIVE_CONSOLE_PATH, SHOWCASE_BASE, showcaseModules } from "@/features/nexus-showcase/modules";
+import { NEXUS_EXPERIENCES, NEXUS_PROJECT_SLUG } from "@/features/nexus-showcase/project";
 
 const ROOT = join(__dirname, "../..");
 const publicFile = (src: string) => join(ROOT, "public", src);
-const sources = () => readdirSync(join(ROOT, "app/showcase/nexus"), { recursive: true, encoding: "utf8" })
-  .filter((file) => file.endsWith(".tsx"))
-  .map((file) => readFileSync(join(ROOT, "app/showcase/nexus", file), "utf8"))
+const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
+const sources = () => readdirSync(join(ROOT, "features/nexus-showcase/pages"))
+  .map((file) => read(`features/nexus-showcase/pages/${file}`))
   .concat(readdirSync(join(ROOT, "features/nexus-showcase/components")).map((file) => readFileSync(join(ROOT, "features/nexus-showcase/components", file), "utf8")));
 
 describe("live console probe", () => {
@@ -112,13 +113,14 @@ describe("inventory service data", () => {
   });
 });
 
-describe("showcase routes", () => {
-  it("has a page for the landing and each of the four experiences", () => {
-    expect(existsSync(join(ROOT, "app/showcase/nexus/page.tsx"))).toBe(true);
-    expect(showcaseModules.map((module) => module.slug)).toEqual(["operations", "inventory", "dispatch", "digital-twin"]);
+describe("NEXUS as a Registry project", () => {
+  it("mounts the overview and four experiences under the Registry project slug", () => {
+    expect(SHOWCASE_BASE).toBe(`/projects/${NEXUS_PROJECT_SLUG}`);
+    expect(showcaseModules.map((module) => module.slug)).toEqual([...NEXUS_EXPERIENCES]);
+    expect(existsSync(join(ROOT, "app/showcase"))).toBe(false);
     for (const entry of showcaseModules) {
       expect(entry.href).toBe(`${SHOWCASE_BASE}/${entry.slug}`);
-      expect(existsSync(join(ROOT, `app/showcase/nexus/${entry.slug}/page.tsx`)), entry.slug).toBe(true);
+      expect(existsSync(join(ROOT, `features/nexus-showcase/pages/${entry.slug}.tsx`)), entry.slug).toBe(true);
       expect(existsSync(publicFile(entry.image.src.slice(1))), entry.image.src).toBe(true);
     }
   });
@@ -134,5 +136,41 @@ describe("showcase routes", () => {
   it("does not claim the native renderer runs in the browser", () => {
     const text = sources().join("\n");
     expect(text).not.toMatch(/WebGL|three\.js|<canvas/i);
+  });
+
+  it("opens the overview and experiences only through the viewer's own Registry read", () => {
+    const overview = read("app/projects/[slug]/page.tsx");
+    const experience = read("app/projects/[slug]/[experience]/page.tsx");
+    for (const page of [overview, experience]) {
+      expect(page).toContain("requireUser()");
+      expect(page).toContain("getMyRegistryProjectBySlug(slug)");
+    }
+    expect(experience).toContain('if (registry.status !== "ok" || !registry.project) notFound();');
+  });
+
+  it("reads Registry projects with the session token only, never a supplied subject", () => {
+    const source = read("features/platform/registry-source.ts");
+    expect(source).toContain('import "server-only"');
+    expect(source).toContain("listRegistryProjects({ accessToken: token");
+    expect(source).not.toMatch(/subjectId|ownerId|service_role|SERVICE_ROLE|@gmail|\$queryRaw|prisma\./);
+  });
+});
+
+describe("NEXUS first Registry draft", () => {
+  const projectId = "0b0e6a3e-6d8e-4f3e-9d44-2b1a8f7c3c11";
+
+  it("passes the Registry's own draft validation for the nexus project", async () => {
+    const { validateDraftPayload } = await import("@/features/registry/contracts");
+    const { nexusDraftPayload } = await import("@/features/nexus-showcase/registry-draft");
+    const payload = validateDraftPayload(nexusDraftPayload(projectId), { projectId, slug: NEXUS_PROJECT_SLUG });
+    expect(payload.manifest.visibility).toBe("PRIVATE");
+    expect(payload.presentation.sections.map((section) => section.id)).toEqual(["overview", ...NEXUS_EXPERIENCES]);
+    expect(payload.manifest.researchClaims.every((claim) => claim.status !== "EXPERIMENT_VERIFIED")).toBe(true);
+  });
+
+  it("is rejected for any other project", async () => {
+    const { validateDraftPayload } = await import("@/features/registry/contracts");
+    const { nexusDraftPayload } = await import("@/features/nexus-showcase/registry-draft");
+    expect(() => validateDraftPayload(nexusDraftPayload(projectId), { projectId: "1b0e6a3e-6d8e-4f3e-9d44-2b1a8f7c3c11", slug: NEXUS_PROJECT_SLUG })).toThrow();
   });
 });

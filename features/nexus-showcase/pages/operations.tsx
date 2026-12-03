@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 
 import { Chapter, EvidenceTag, ModuleHeader, ModulePager, ShowcaseFigure, SourceRef, pageFrame } from "@/features/nexus-showcase/components/parts";
 import { LiveConsoleProbe } from "@/features/nexus-showcase/components/live-console-probe";
@@ -6,8 +5,6 @@ import { ScreenGallery, type Screen } from "@/features/nexus-showcase/components
 import { moduleBySlug } from "@/features/nexus-showcase/modules";
 
 const { module } = moduleBySlug("operations");
-
-export const metadata: Metadata = { title: module.name, description: module.summary };
 
 const p4 = "docs/frontend/evidence/phase-4/screens";
 const p5b = "docs/frontend/evidence/phase-5b";
@@ -73,7 +70,7 @@ const checks: [string, string, string][] = [
   ["宿主集成预览 verify.mjs", "9 项", "入口、会话、深链接、真实模型 Agent、412 冲突界面、390 px 布局与强制 CSP"],
 ];
 
-export default function OperationsPage() {
+export function NexusOperations() {
   return (
     <div className={pageFrame}>
       <ModuleHeader module={module} />

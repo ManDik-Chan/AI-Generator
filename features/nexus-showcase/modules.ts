@@ -1,6 +1,7 @@
-/* The NEXUS showcase: one landing page and four independent technical experiences. */
+/* The NEXUS project: one overview and four independently accessible technical experiences. */
 
-export const SHOWCASE_BASE = "/showcase/nexus";
+/** The project overview of the Registry project `nexus`; the four experiences live under it. */
+export const SHOWCASE_BASE = "/projects/nexus";
 
 /** Where the live NEXUS console is served when the approved /nexus/ ingress is deployed. */
 export const LIVE_CONSOLE_PATH = "/nexus/";
@@ -34,7 +35,7 @@ export const showcaseModules: ShowcaseModule[] = [
     slug: "inventory",
     index: "02",
     name: "事务型库存服务",
-    english: "Inventory Service Architecture",
+    english: "SSM Inventory Service",
     href: `${SHOWCASE_BASE}/inventory`,
     summary: "Spring MVC、Spring 事务、MyBatis 与 MySQL 组成的库存服务：仓库、商品与入库的关系，金额统计，入库确认与冲销，以及断连时的完整回滚。",
     outcome: "确认、冲销与断连回滚由隔离数据库上的真实 HTTP 用例逐值断言",
@@ -56,7 +57,7 @@ export const showcaseModules: ShowcaseModule[] = [
     slug: "digital-twin",
     index: "04",
     name: "仓库数字孪生",
-    english: "Warehouse Digital Twin",
+    english: "OpenGL Warehouse Digital Twin",
     href: `${SHOWCASE_BASE}/digital-twin`,
     summary: "C++ 与 OpenGL 3.3 写成的原生渲染器读取与服务端同一份场景 JSON：场景层次、Phong 光照、纹理、深度、阴影、透明与车辆动画。",
     outcome: "8 组单变量对照，12 帧 1080p 原生渲染，帧哈希逐一复现",

@@ -12,7 +12,7 @@ const items = [{ href: SHOWCASE_BASE, index: "00", label: "总览" }, ...showcas
 export function ShowcaseNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="NEXUS 技术展示" className="sticky top-[4.5rem] z-30 border-b border-border/10 bg-background/92 backdrop-blur-xl">
+    <nav aria-label="NEXUS 项目" className="border-b border-border/10">
       <div className="premium-scrollbar mx-auto flex max-w-[100rem] items-center gap-1 overflow-x-auto px-4 py-2 min-[521px]:px-6 min-[1024px]:px-[clamp(1.5rem,3vw,3rem)]">
         <Link className="mr-3 shrink-0 font-code text-[.75rem] font-semibold tracking-[.08em]" href={SHOWCASE_BASE} prefetch={false}>NEXUS</Link>
         {items.map((item) => {
