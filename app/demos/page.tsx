@@ -20,6 +20,7 @@ const comparison: [string, string, string][] = [
 const labs = [
   { href: "/explore/sorting-lab#lab", name: "排序算法对照实验", detail: "示例项目 · 浏览器内逐步运行三种排序并计数比较次数" },
   { href: "/explore/volume-reconstruction#lab", name: "体数据三维重建", detail: "示例项目 · 合成体数据的切片、阈值与点云（非临床）" },
+  { href: "/showcase/nexus", name: "NEXUS 仓储智能调度", detail: "技术展示 · 作业工作台、事务型库存服务、调度 Agent 与原生 OpenGL 数字孪生" },
 ];
 
 export default function DemosPage() {
