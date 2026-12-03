@@ -2,7 +2,7 @@
 import { ErDiagram } from "@/features/nexus-showcase/components/er-diagram";
 import { InboundStepper } from "@/features/nexus-showcase/components/inbound-stepper";
 import { Chapter, EvidenceTag, ModuleHeader, ModulePager, SourceRef, pageFrame } from "@/features/nexus-showcase/components/parts";
-import { capacityRollback, constraints, endpoints, layers, thresholdRun, transferEvidence, valuationRules, valueStatistics } from "@/features/nexus-showcase/data/inventory";
+import { capacityRollback, constraints, endpoints, inboundSteps, layers, thresholdRun, transferEvidence, valuationRules, valueStatistics } from "@/features/nexus-showcase/data/inventory";
 import { moduleBySlug } from "@/features/nexus-showcase/modules";
 
 const { module } = moduleBySlug("inventory");
@@ -93,7 +93,7 @@ export function NexusInventory() {
         </Chapter>
 
         <Chapter id="before-after" index="04" lead="一张入库单从草稿到冲销的完整过程。每一步的状态、库存和金额都是测试对真实接口的断言值。" title="确认与冲销：之前与之后">
-          <InboundStepper />
+          <InboundStepper inboundSteps={inboundSteps} />
           <div className="mt-6 grid gap-px overflow-hidden rounded-card bg-border/10 min-[821px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="bg-surface px-5 py-4">
               <p className="text-[.75rem] text-muted-foreground">容量不足时</p>

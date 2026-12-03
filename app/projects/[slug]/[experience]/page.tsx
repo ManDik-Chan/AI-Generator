@@ -8,7 +8,7 @@ import { NexusDispatch } from "@/features/nexus-showcase/pages/dispatch";
 import { NexusInventory } from "@/features/nexus-showcase/pages/inventory";
 import { NexusOperations } from "@/features/nexus-showcase/pages/operations";
 import { isNexusExperience, NEXUS_PROJECT_SLUG, type NexusExperience } from "@/features/nexus-showcase/project";
-import { getMyRegistryProjectBySlug } from "@/features/platform/registry-source";
+import { canReadMyRegistryProject, getMyRegistryProjectBySlug } from "@/features/platform/registry-source";
 import { requireUser } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,7 @@ type Params = Promise<{ slug: string; experience: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug, experience } = await params;
   if (slug !== NEXUS_PROJECT_SLUG || !isNexusExperience(experience)) return { title: "项目" };
+  if (!(await canReadMyRegistryProject(slug))) return { title: "项目" };
   const { module } = moduleBySlug(experience);
   return { title: `${module.name} · NEXUS`, description: module.summary };
 }

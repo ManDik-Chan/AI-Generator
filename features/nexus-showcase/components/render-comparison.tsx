@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Segment, SegmentedControl } from "@/components/ui/segmented-control";
 import { EvidenceTag } from "@/features/nexus-showcase/components/parts";
-import { comparisons, frameRow, nativeRun } from "@/features/nexus-showcase/data/graphics";
+import type { comparisons as comparisonData, frameRows as frameData, nativeRun as runData } from "@/features/nexus-showcase/data/graphics";
 
 const format = new Intl.NumberFormat("zh-CN");
 
@@ -13,13 +13,13 @@ const format = new Intl.NumberFormat("zh-CN");
  * Two native captures of the same camera, time and size that differ in one variable.
  * The divider only reveals one recorded frame over the other; nothing is re-rendered here.
  */
-export function RenderComparison() {
+export function RenderComparison({ comparisons, frameRows, nativeRun }: { comparisons: typeof comparisonData; frameRows: typeof frameData; nativeRun: typeof runData }) {
   const [id, setId] = useState(comparisons[0].id);
   const [split, setSplit] = useState(50);
   const overlay = useRef<HTMLDivElement>(null);
   const comparison = comparisons.find((item) => item.id === id) ?? comparisons[0];
-  const base = frameRow(comparison.camera, "baseline");
-  const variant = frameRow(comparison.camera, comparison.id);
+  const base = frameRows.find((row) => row.camera === comparison.camera && row.experiment === "baseline");
+  const variant = frameRows.find((row) => row.camera === comparison.camera && row.experiment === comparison.id);
 
   // Set through the CSSOM so no inline style attribute is rendered (AIG's CSP measures style-src-attr).
   useEffect(() => { if (overlay.current) overlay.current.style.clipPath = `inset(0 0 0 ${split}%)`; }, [split, id]);
@@ -37,9 +37,9 @@ export function RenderComparison() {
       <div className="mt-5 grid gap-6 min-[1181px]:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           <div className="relative overflow-hidden rounded-card bg-[#0f131a]">
-            <Image alt={`原生渲染，${comparison.camera} 视角，基线`} className="block h-auto w-full" height={900} sizes="(min-width: 1181px) 72vw, 100vw" src={`/showcase/nexus/native/${comparison.camera}-baseline.webp`} width={1600} />
+            <Image unoptimized alt={`原生渲染，${comparison.camera} 视角，基线`} className="block h-auto w-full" height={900} sizes="(min-width: 1181px) 72vw, 100vw" src={`/showcase/nexus/native/${comparison.camera}-baseline.webp`} width={1600} />
             <div aria-hidden="true" className="absolute inset-0" ref={overlay}>
-              <Image alt="" className="block h-auto w-full" height={900} sizes="(min-width: 1181px) 72vw, 100vw" src={`/showcase/nexus/native/${comparison.camera}-${comparison.id}.webp`} width={1600} />
+              <Image unoptimized alt="" className="block h-auto w-full" height={900} sizes="(min-width: 1181px) 72vw, 100vw" src={`/showcase/nexus/native/${comparison.camera}-${comparison.id}.webp`} width={1600} />
             </div>
             <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[hsl(var(--paper)/.92)] px-2.5 py-1 text-[.6875rem] font-medium text-[hsl(var(--ink))]">基线</span>
             <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[hsl(var(--paper)/.92)] px-2.5 py-1 font-code text-[.6875rem] font-medium text-[hsl(var(--ink))]">{comparison.id}</span>

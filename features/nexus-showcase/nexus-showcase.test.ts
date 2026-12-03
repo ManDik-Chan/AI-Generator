@@ -12,7 +12,7 @@ import { LIVE_CONSOLE_PATH, SHOWCASE_BASE, showcaseModules } from "@/features/ne
 import { NEXUS_EXPERIENCES, NEXUS_PROJECT_SLUG } from "@/features/nexus-showcase/project";
 
 const ROOT = join(__dirname, "../..");
-const publicFile = (src: string) => join(ROOT, "public", src);
+const assetFile = (src: string) => join(ROOT, "features/nexus-showcase/assets", src.replace("showcase/nexus/", ""));
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const sources = () => readdirSync(join(ROOT, "features/nexus-showcase/pages"))
   .map((file) => read(`features/nexus-showcase/pages/${file}`))
@@ -92,9 +92,9 @@ describe("native renderer evidence", () => {
   });
 
   it("ships every native capture and frame-sequence image it references", () => {
-    for (const row of frameRows) expect(existsSync(publicFile(`showcase/nexus/native/${row.camera}-${row.experiment}.webp`)), row.experiment).toBe(true);
+    for (const row of frameRows) expect(existsSync(assetFile(`showcase/nexus/native/${row.camera}-${row.experiment}.webp`)), row.experiment).toBe(true);
     for (const camera of ["hierarchy", "overview"]) {
-      for (const time of sequenceTimes) expect(existsSync(publicFile(`showcase/nexus/native/seq-${camera}-${time.replace(".", "")}.webp`))).toBe(true);
+      for (const time of sequenceTimes) expect(existsSync(assetFile(`showcase/nexus/native/seq-${camera}-${time.replace(".", "")}.webp`))).toBe(true);
     }
   });
 });
@@ -117,18 +117,20 @@ describe("NEXUS as a Registry project", () => {
   it("mounts the overview and four experiences under the Registry project slug", () => {
     expect(SHOWCASE_BASE).toBe(`/projects/${NEXUS_PROJECT_SLUG}`);
     expect(showcaseModules.map((module) => module.slug)).toEqual([...NEXUS_EXPERIENCES]);
-    expect(existsSync(join(ROOT, "app/showcase"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/showcase/nexus/page.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "public/showcase/nexus/console"))).toBe(false);
+    expect(existsSync(join(ROOT, "public/showcase/nexus/native"))).toBe(false);
     for (const entry of showcaseModules) {
       expect(entry.href).toBe(`${SHOWCASE_BASE}/${entry.slug}`);
       expect(existsSync(join(ROOT, `features/nexus-showcase/pages/${entry.slug}.tsx`)), entry.slug).toBe(true);
-      expect(existsSync(publicFile(entry.image.src.slice(1))), entry.image.src).toBe(true);
+      expect(existsSync(assetFile(entry.image.src.slice(1))), entry.image.src).toBe(true);
     }
   });
 
   it("references only images that exist", () => {
     for (const source of sources()) {
       for (const [, src] of source.matchAll(/["`](\/showcase\/nexus\/(?:console|native)\/[a-z0-9-]+\.webp)["`]/g)) {
-        expect(existsSync(publicFile(src.slice(1))), src).toBe(true);
+        expect(existsSync(assetFile(src.slice(1))), src).toBe(true);
       }
     }
   });

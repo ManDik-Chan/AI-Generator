@@ -52,7 +52,7 @@ export function ShowcaseFigure({
   return (
     <figure className={cn("min-w-0", className)}>
       <div className={cn("overflow-hidden rounded-card bg-surface-muted", frameClassName)}>
-        <Image alt={alt} className="block h-auto w-full" height={height} priority={priority} sizes="(min-width: 1024px) 70vw, 100vw" src={src} width={width} />
+        <Image unoptimized alt={alt} className="block h-auto w-full" height={height} priority={priority} sizes="(min-width: 1024px) 70vw, 100vw" src={src} width={width} />
       </div>
       <figcaption className="mt-3 flex flex-col gap-1.5 text-[.8125rem] leading-5 min-[640px]:flex-row min-[640px]:items-start min-[640px]:gap-3">
         <EvidenceTag className="mt-px" kind={kind} />

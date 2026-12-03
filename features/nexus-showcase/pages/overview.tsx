@@ -39,7 +39,7 @@ export function NexusOverview({ projectFacts }: { projectFacts?: ReactNode }) {
         </div>
         <figure className="enter-media min-w-0" style={delay(200)}>
           <div className="overflow-hidden rounded-card bg-[#0f131a]">
-            <Image alt="原生 OpenGL 渲染的仓库：透明目标罩中的两只货箱、货架与地面阴影" className="block h-auto w-full" height={900} priority sizes="(min-width: 1181px) 52vw, 100vw" src="/showcase/nexus/native/target-baseline.webp" width={1600} />
+            <Image unoptimized alt="原生 OpenGL 渲染的仓库：透明目标罩中的两只货箱、货架与地面阴影" className="block h-auto w-full" height={900} priority sizes="(min-width: 1181px) 52vw, 100vw" src="/showcase/nexus/native/target-baseline.webp" width={1600} />
           </div>
           <figcaption className="mt-3 flex flex-wrap items-center gap-2 text-[.75rem] text-muted-foreground">
             <EvidenceTag kind="recorded">原生渲染</EvidenceTag>
@@ -70,7 +70,7 @@ export function NexusOverview({ projectFacts }: { projectFacts?: ReactNode }) {
                   </span>
                 </span>
                 <span className={cn("block overflow-hidden rounded-card bg-surface-muted min-[1024px]:self-center", index === 3 && "bg-[#0f131a]")}>
-                  <Image alt={module.image.alt} className="block aspect-[16/10] h-auto w-full object-cover object-top transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.03]" height={module.image.height} sizes="(min-width: 1024px) 26rem, 100vw" src={module.image.src} width={module.image.width} />
+                  <Image unoptimized alt={module.image.alt} className="block aspect-[16/10] h-auto w-full object-cover object-top transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.03]" height={module.image.height} sizes="(min-width: 1024px) 26rem, 100vw" src={module.image.src} width={module.image.width} />
                 </span>
               </Link>
             </li>

@@ -1,8 +1,10 @@
+import "server-only";
+
 /*
  * Native renderer evidence. Rows are evidence/phase-4/graphics/frame-differences.csv
  * (frozen Nexus.exe, SHA-256 7091f2da…6814), reproduced on 2026-12-03 with
  * tools/Measure-NexusGraphics.ps1 on the same machine: all twelve frame hashes matched.
- * Images under /public/showcase/nexus/native are those 1920×1080 captures, resized to WebP.
+ * Images under features/nexus-showcase/assets/native are those 1920×1080 captures, resized to WebP.
  */
 
 export const nativeRun = {

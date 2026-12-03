@@ -6,8 +6,10 @@ import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EvidenceTag } from "@/features/nexus-showcase/components/parts";
 import { RouteGrid } from "@/features/nexus-showcase/components/route-grid";
-import { agentBenchmark } from "@/features/nexus-showcase/data/agent-benchmark";
+import type { agentBenchmark } from "@/features/nexus-showcase/data/agent-benchmark";
 import { cn } from "@/lib/utils";
+
+import type { scene as warehouseScene } from "@/features/nexus-showcase/data/scene";
 
 type Case = (typeof agentBenchmark.cases)[number];
 type Step = Case["trace"][number];
@@ -48,8 +50,7 @@ function describeCall(input: unknown) {
   return `${value.quantity} × ${value.productId}，${value.sourceLocationId} → ${value.targetLocationId}`;
 }
 
-export function TraceReplay() {
-  const cases = agentBenchmark.cases;
+export function TraceReplay({ cases, model, temperature, scene }: { cases: typeof agentBenchmark.cases; model: string; temperature: number; scene: typeof warehouseScene }) {
   const [caseId, setCaseId] = useState<string>(cases[0].id + cases[0].dataset);
   const current = cases.find((item) => item.id + item.dataset === caseId) ?? cases[0];
   const steps = current.trace as readonly Step[];
@@ -100,7 +101,7 @@ export function TraceReplay() {
       <div className="min-w-0 rounded-card bg-surface p-5 min-[821px]:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <EvidenceTag kind="recorded">逐题回放</EvidenceTag>
-          <span className="font-code text-[.6875rem] text-muted-foreground">{agentBenchmark.model} · temperature {agentBenchmark.parameters.temperature} · {current.tools.elapsedMs} ms</span>
+          <span className="font-code text-[.6875rem] text-muted-foreground">{model} · temperature {temperature} · {current.tools.elapsedMs} ms</span>
         </div>
         <blockquote className="mt-5 text-[clamp(1.25rem,2vw,1.7rem)] font-medium leading-[1.3] tracking-[-.025em]">“{current.message}”</blockquote>
         {current.previousPlan ? (
@@ -146,7 +147,7 @@ export function TraceReplay() {
 
           <div className="min-w-0">
             <div className="overflow-hidden rounded-card">
-              <RouteGrid highlight={highlight} path={routeShown && plan ? plan.path : undefined} title={routeShown && plan ? `记录的 A* 路线：${plan.steps} 步` : "warehouse-demo 地面布局"} />
+              <RouteGrid scene={scene} highlight={highlight} path={routeShown && plan ? plan.path : undefined} title={routeShown && plan ? `记录的 A* 路线：${plan.steps} 步` : "warehouse-demo 地面布局"} />
             </div>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-[.75rem] text-muted-foreground"><EvidenceTag kind="illustration" />用记录的路线坐标重画的地面，不是原生渲染。</p>
 

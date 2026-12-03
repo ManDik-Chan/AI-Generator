@@ -33,7 +33,7 @@ export function ScreenGallery({ screens, label }: { screens: Screen[]; label: st
       </div>
       <div aria-labelledby={`tab-${screen.id}`} className="mt-5 grid gap-6 min-[1181px]:grid-cols-[minmax(0,1fr)_19rem]" id={`screen-${screen.id}`} role="tabpanel">
         <div className="max-h-[46rem] overflow-y-auto rounded-card bg-surface-muted premium-scrollbar">
-          <Image alt={screen.alt} className="block h-auto w-full" height={screen.height} key={screen.src} sizes="(min-width: 1181px) 70vw, 100vw" src={screen.src} width={screen.width} />
+          <Image unoptimized alt={screen.alt} className="block h-auto w-full" height={screen.height} key={screen.src} sizes="(min-width: 1181px) 70vw, 100vw" src={screen.src} width={screen.width} />
         </div>
         <div className="min-w-0">
           <EvidenceTag kind="recorded" />

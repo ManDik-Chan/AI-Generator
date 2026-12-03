@@ -4,14 +4,14 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { EvidenceTag } from "@/features/nexus-showcase/components/parts";
-import { inboundSteps } from "@/features/nexus-showcase/data/inventory";
+import type { InboundStep } from "@/features/nexus-showcase/data/inventory";
 import { cn } from "@/lib/utils";
 
 const actorLabel = { operator: "操作员", admin: "管理员", system: "测试" } as const;
 const states = ["DRAFT", "CONFIRMED", "REVERSED"] as const;
 
 /** Steps through the asserted inbound lifecycle of SKU-HIGH-QA: request, state, stock and amount. */
-export function InboundStepper() {
+export function InboundStepper({ inboundSteps }: { inboundSteps: InboundStep[] }) {
   const [index, setIndex] = useState(0);
   const step = inboundSteps[index];
   const previous = index > 0 ? inboundSteps[index - 1] : null;

@@ -17,6 +17,8 @@ import { createSupabaseServerClient } from "@/lib/auth/supabase/server";
 
 export type RegistryRole = "OWNER" | "EDITOR" | "REVIEWER" | "PUBLISHER" | "VIEWER";
 
+type RegistryProjectSummary = Awaited<ReturnType<typeof listRegistryProjects>>["result"]["items"][number];
+
 export interface RegistryProjectItem {
   id: string;
   slug: string;
@@ -47,27 +49,35 @@ async function accessToken() {
   return data.session?.access_token ?? null;
 }
 
-async function describe(token: string, summary: { id: string; slug: string; visibility: RegistryProjectItem["visibility"]; roles: RegistryRole[] }): Promise<RegistryProjectItem> {
+async function describe(token: string, summary: RegistryProjectSummary): Promise<RegistryProjectItem> {
   const head = await getRegistryDraftHead({ accessToken: token, projectId: summary.id });
   const base = { ...summary, draft: { revision: head.result.revision, state: head.result.state, contentHash: head.result.contentHash } };
   if (!head.result.contentHash) return { ...base, manifest: null, sections: [] };
-  const { result } = await getRegistryDraft({ accessToken: token, projectId: summary.id });
+  const { result, contentHash } = await getRegistryDraft({ accessToken: token, projectId: summary.id });
   const { manifest, presentation } = result.payload;
   return {
     ...base,
-    draft: { revision: result.revision, state: result.state, contentHash: base.draft.contentHash },
+    draft: { revision: result.revision, state: result.state, contentHash },
     manifest: { name: manifest.name, summary: manifest.summary, version: manifest.version, category: manifest.category, capabilities: [...manifest.capabilities] },
     sections: presentation.sections.map((section) => ({ id: section.id, kind: section.kind, title: section.title })),
   };
+}
+
+async function* registrySummaries(token: string) {
+  let after: string | null = null;
+  do {
+    const page = await listRegistryProjects({ accessToken: token, limit: 50, ...(after ? { after } : {}) });
+    yield* page.result.items;
+    after = page.result.nextCursor;
+  } while (after);
 }
 
 async function readMyRegistryProjects(): Promise<RegistryProjects> {
   const token = await accessToken();
   if (!token) return { status: "SIGNED_OUT" };
   try {
-    const { result } = await listRegistryProjects({ accessToken: token, limit: 50 });
     const projects = [];
-    for (const summary of result.items) projects.push(await describe(token, summary as Parameters<typeof describe>[1]));
+    for await (const summary of registrySummaries(token)) projects.push(await describe(token, summary));
     return { status: "ok", projects };
   } catch (error) {
     return { status: reason(error) };
@@ -77,9 +87,32 @@ async function readMyRegistryProjects(): Promise<RegistryProjects> {
 /** Projects the viewer is an active member of, with their saved draft manifest. Cached per request. */
 export const listMyRegistryProjects = cache(readMyRegistryProjects);
 
-/** One of the viewer's Registry projects by its immutable slug, or why it cannot be read. */
-export async function getMyRegistryProjectBySlug(slug: string): Promise<{ status: "ok"; project: RegistryProjectItem | undefined } | { status: RegistryUnavailable }> {
-  const list = await listMyRegistryProjects();
-  if (list.status !== "ok") return list;
-  return { status: "ok", project: list.projects.find((project) => project.slug === slug) };
+const findMyRegistryProjectBySlug = cache(async (slug: string) => {
+  const token = await accessToken();
+  if (!token) return { status: "SIGNED_OUT" } as const;
+  try {
+    for await (const summary of registrySummaries(token)) {
+      if (summary.slug === slug) return { status: "ok", token, summary } as const;
+    }
+    return { status: "ok", token, summary: undefined } as const;
+  } catch (error) {
+    return { status: reason(error) };
+  }
+});
+
+/** Whether the Registry authorizes this viewer to read the project. */
+export async function canReadMyRegistryProject(slug: string) {
+  const match = await findMyRegistryProjectBySlug(slug);
+  return match.status === "ok" && Boolean(match.summary);
 }
+
+/** One of the viewer's Registry projects by its immutable slug, or why it cannot be read. */
+export const getMyRegistryProjectBySlug = cache(async (slug: string): Promise<{ status: "ok"; project: RegistryProjectItem | undefined } | { status: RegistryUnavailable }> => {
+  const match = await findMyRegistryProjectBySlug(slug);
+  if (match.status !== "ok") return { status: match.status };
+  try {
+    return { status: "ok", project: match.summary ? await describe(match.token, match.summary) : undefined };
+  } catch (error) {
+    return { status: reason(error) };
+  }
+});

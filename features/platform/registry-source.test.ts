@@ -19,7 +19,7 @@ vi.mock("@/features/registry/protocol", async () => {
 });
 
 const { RegistryProtocolError } = await import("@/features/registry/protocol");
-const { getMyRegistryProjectBySlug, listMyRegistryProjects } = await import("@/features/platform/registry-source");
+const { canReadMyRegistryProject, getMyRegistryProjectBySlug, listMyRegistryProjects } = await import("@/features/platform/registry-source");
 
 const id = "0b0e6a3e-6d8e-4f3e-9d44-2b1a8f7c3c11";
 const summary = { id, slug: "nexus", visibility: "PRIVATE", roles: ["OWNER"] };
@@ -41,6 +41,17 @@ describe("Registry source for the Projects dashboard", () => {
     expect(mocks.list).toHaveBeenCalledWith({ accessToken: "token-a", limit: 50 });
     expect(mocks.draft).toHaveBeenCalledWith({ accessToken: "token-a", projectId: id });
     expect(result).toMatchObject({ status: "ok", projects: [{ slug: "nexus", visibility: "PRIVATE", draft: { revision: 3 }, manifest: { name: "NEXUS" }, sections: [{ id: "operations" }] }] });
+  });
+
+  it("authorizes the requested slug across pages without loading other drafts", async () => {
+    const cursor = "1b0e6a3e-6d8e-4f3e-9d44-2b1a8f7c3c11";
+    mocks.list
+      .mockResolvedValueOnce({ result: { items: [{ ...summary, id: cursor, slug: "other" }], nextCursor: cursor } })
+      .mockResolvedValueOnce({ result: { items: [summary], nextCursor: null } });
+    expect(await canReadMyRegistryProject("nexus")).toBe(true);
+    expect(mocks.list).toHaveBeenLastCalledWith({ accessToken: "token-a", limit: 50, after: cursor });
+    expect(mocks.head).not.toHaveBeenCalled();
+    expect(mocks.draft).not.toHaveBeenCalled();
   });
 
   it("does not read draft content before the first save", async () => {

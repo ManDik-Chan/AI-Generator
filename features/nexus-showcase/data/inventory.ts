@@ -1,3 +1,5 @@
+import "server-only";
+
 /*
  * The transactional inventory service as implemented in NEXUS. Table and column facts come
  * from backend/sql/001–007 and evidence/phase-4/technical-evidence.md; class and method

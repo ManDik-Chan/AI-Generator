@@ -1,3 +1,5 @@
+import "server-only";
+
 /*
  * Verbatim extract of the NEXUS Phase 4 Agent benchmark (evidence/phase-4/agent-benchmark.json at Finaltest commit d38d028,
  * file SHA-256 d96302e17226dedb7b8d7a0b82ec07d395c7f56c93ccadffd9eba5ef6e020b5e). Values are copied, not edited: statistics in full, eight

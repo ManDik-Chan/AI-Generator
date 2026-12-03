@@ -1,6 +1,6 @@
 # NEXUS as a Project Registry project
 
-Branch `claude/nexus-showcase`, based on `main` at `5f14886`. 2026-12-03. Not pushed, not merged, not deployed.
+Branch `claude/nexus-showcase`, based on `main` at `5f14886`. Production activation requires Owner approval.
 Production was inspected read-only; nothing was written to it.
 
 ## What changed
@@ -15,8 +15,9 @@ opens only for a viewer whom the existing Project Registry returns the project t
 | `/projects/nexus/{operations,inventory,dispatch,digital-twin}` | The four experiences from `d40e4d6`, unchanged in content |
 | `/projects/<other registry slug>` | Generic overview from the saved draft manifest and section outline |
 
-`/showcase/nexus` and its `/demos` link are removed; `/demos` is identical to `main` again. The five pages, components,
-data and 43 WebP assets from `d40e4d6` are reused. They moved to `features/nexus-showcase/pages/*` as components.
+`/showcase/nexus` and its `/demos` link are removed; `/demos` is identical to `main` again. The five pages, components, data and 43 WebP assets from `d40e4d6` are reused. The pages live in
+`features/nexus-showcase/pages/*`. The asset route checks Registry membership and serves the original WebP bytes with
+private, no-store caching. Interactive evidence is delivered as props after authorization.
 
 ### How access is decided
 
@@ -35,7 +36,7 @@ data and 43 WebP assets from `d40e4d6` are reused. They moved to `features/nexus
 ### Unchanged
 
 Registry backend (`features/registry/**`, `app/api/**`), migrations, RLS, grants, Auth/session/middleware, platform
-RBAC, `features/platform/source.ts` fixtures, feature-flag defaults, `next.config.ts`, CI and deployment config.
+RBAC, `features/platform/source.ts` fixtures, feature-flag defaults and deployment configuration. Next.js output tracing includes the private media files, and the existing authenticated browser matrix runs a NEXUS acceptance test on disposable Supabase.
 
 ## Production state (read-only inspection, Supabase `ai-generator-v2`, 2026-12-03)
 
@@ -43,35 +44,57 @@ RBAC, `features/platform/source.ts` fixtures, feature-flag defaults, `next.confi
   `20261103120000_registry_project_creation_receipts`. **No migration is required.**
 - Registry tables: 0 projects. `registry_private.internal_operators`: 0 rows.
 - The owner's Auth user exists and is confirmed, and their platform role is OWNER. The slug `nexus` is free.
-- Vercel: the connector was refused for the team scope, so production env flags and deployment state were not read.
+- Vercel: the latest recorded production deployment is READY at `5f14886` (`dpl_ZfRudzdWBkr7nJXm6UL4QmZLYQg8`). The Vercel project environment list showed no REGISTRY_ entries. Recheck before applying changes.
 
-## Activation (Owner actions, in order)
+## Production activation
 
-1. **Merge and deploy** this branch after CI passes. This is an owner decision.
-2. **Production flags (Vercel):** set these to `true`:
+1. After the merge and production deployment are approved, verify the exact head and existing rollback deployment. Record each production flag's current value or absence. Enable these flags for Production with separate approval and verify that the intended deployment picks up the values.
+
    - `REGISTRY_INTERNAL_ACCESS_ENABLED`
    - `REGISTRY_INTERNAL_READ_ENABLED`
    - `REGISTRY_INTERNAL_READ_HTTP_ENABLED`
    - `REGISTRY_INTERNAL_WRITE_HTTP_ENABLED`
    - `REGISTRY_DRAFT_REVIEW_ENABLED`
 
-   Leave `REGISTRY_RELEASE_COMMANDS_ENABLED` and `REGISTRY_QUARANTINE_ENABLED` off.
-3. **Operator qualification (production data write, approval pending).** This is one transaction with no DDL. It is
-   reversed by setting `active = false`:
+   Keep release commands, quarantine and all review or versioning grants disabled for this activation.
+
+2. With separate production database approval, run the following bootstrap transaction once. It rechecks the Owner and aborts if the slug or the qualification is already present. Substitute the confirmed Owner email and review the proposed 90-day expiry before activation.
 
    ```sql
-   insert into registry_private.internal_operators(subject_id, active, can_create, expires_at)
-     select id, true, true, '2027-03-03T00:00:00Z' from auth.users where lower(email) = lower('<owner email>');
-   insert into registry_private.operator_actions(subject_id, action, active, expires_at)
-     select u.id, a, true, '2027-03-03T00:00:00Z' from auth.users u, unnest(array['READ_DRAFT','EDIT_DRAFT']) a
-     where lower(u.email) = lower('<owner email>');
+   BEGIN ISOLATION LEVEL SERIALIZABLE;
+   DO $$
+   DECLARE
+     owner_subject uuid;
+     grant_deadline timestamptz := now() + interval '90 days';
+   BEGIN
+     SELECT u.id INTO STRICT owner_subject
+     FROM auth.users u
+     JOIN public.profiles p ON p.id = u.id
+     WHERE lower(u.email) = lower('<confirmed Owner email>')
+       AND u.email_confirmed_at IS NOT NULL
+       AND p.role = 'OWNER';
+
+     IF EXISTS (SELECT FROM public.projects WHERE slug = 'nexus')
+        OR EXISTS (SELECT FROM registry_private.internal_operators WHERE subject_id = owner_subject)
+        OR EXISTS (SELECT FROM registry_private.internal_operators
+                   WHERE active AND can_create AND expires_at > now())
+     THEN
+       RAISE EXCEPTION 'NEXUS bootstrap preconditions changed';
+     END IF;
+
+     INSERT INTO registry_private.internal_operators(subject_id, active, can_create, expires_at)
+     VALUES (owner_subject, true, true, grant_deadline);
+     INSERT INTO registry_private.operator_actions(subject_id, action, active, expires_at)
+     VALUES (owner_subject, 'READ_DRAFT', true, grant_deadline),
+            (owner_subject, 'EDIT_DRAFT', true, grant_deadline);
+   END $$;
+   COMMIT;
    ```
-4. **Create the project as the owner.** Sign in, open `/developer/registry` → 创建项目, and use slug `nexus`. Creation is
-   PRIVATE, epoch/revision 1, with exactly one OWNER membership derived from the verified session.
-5. **Save the first draft.** Open the project's draft editor and switch to 完整 JSON. Paste
-   `docs/handoffs/nexus-registry-draft.json`, replace both
-   `00000000-0000-4000-8000-000000000000` with the real project ID, and save. The draft goes to rev 2.
-6. Open `/projects`: NEXUS is listed under 我的项目, and `/projects/nexus` leads to the four experiences.
+
+3. Sign in as the Owner. Open `/developer/registry`, choose 创建项目 and create slug `nexus`. Read back the project UUID, verify it is PRIVATE with exactly one active OWNER membership matching the authenticated Owner, then set `can_create = false` for that same confirmed subject within the approved production database scope.
+4. Open the draft editor and switch to 完整 JSON. Replace both placeholders in `docs/handoffs/nexus-registry-draft.json` with the returned UUID and save. Reload the editor and confirm `DRAFT` revision 2.
+5. Open `/projects` as Owner and verify NEXUS is listed. Open the overview and all four modules and verify the images render. In a separate signed-out session verify the module pages require login and direct media returns 404. As a qualified non-member verify NEXUS is absent from the list and all four modules and direct media return 404. Read back the persisted project and draft and confirm no review, version or release was created.
+6. If rollback is needed, deactivate the recorded bootstrap operator and its two action rows in a single transaction using the verified Owner UUID. Restore the recorded flag state and roll the production alias back to its previous READY deployment if code rollback is needed. Keep the private draft and audit history intact. Verify a signed-in Owner and non-member can no longer open the NEXUS modules or media while access is suspended.
 
 The draft template is produced by `features/nexus-showcase/registry-draft.ts` and checked by the Registry's own
 `validateDraftPayload`. It references no Registry assets, and its claims are SOURCE_IMPLEMENTED or DOCUMENTED, never
@@ -86,17 +109,6 @@ EXPERIMENT_VERIFIED, because the evidence images ship with the app rather than a
   neither the project nor its experiences.
 - **Live NEXUS.** `/nexus/` ingress remains unconnected. The live-console probe still reports "此部署未接入 NEXUS".
 
-## Verification (local, this head)
+## Verification
 
-| Check | Result |
-| --- | --- |
-| `pnpm typecheck`, `pnpm lint` | pass |
-| `pnpm test` | 217 files passed, 17 skipped (env-gated, unchanged); 1724 tests passed. Includes `features/platform/registry-source.test.ts` (token-only reads, status mapping, no fallback, no draft read before first save) and the NEXUS route, gating and draft-validation tests |
-| `pnpm build` | pass |
-
-Not performed:
-- Registry integration against a real database. Docker was not running, so the disposable local Supabase stack could
-  not start; CI "Supabase Security Acceptance" covers the existing Registry commands.
-- Any check against production Registry data, because no project exists yet.
-- Local browser checks, because the owner's suspension is in effect again; the earlier approval covered one visual
-  check only.
+Use the commit and check conclusions shown on the pull request for release approval. The NEXUS browser case qualifies two disposable accounts, creates the project and saves the draft through Registry HTTP commands, verifies exactly one Owner membership and navigates all four modules. It also checks signed-out and qualified non-member isolation. The existing migration, database integration and browser gates remain required.

@@ -1,3 +1,5 @@
+import "server-only";
+
 /*
  * contracts/fixtures warehouse-demo scene (schemaVersion 1), the same JSON the native renderer
  * loads beside Nexus.exe and the server validates routes against. Cells are [column, row].

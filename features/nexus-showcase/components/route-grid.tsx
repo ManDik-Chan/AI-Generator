@@ -1,4 +1,4 @@
-import { scene, type Cell } from "@/features/nexus-showcase/data/scene";
+import type { scene as warehouseScene, Cell } from "@/features/nexus-showcase/data/scene";
 import { cn } from "@/lib/utils";
 
 const CELL = 28;
@@ -7,7 +7,7 @@ const CELL = 28;
  * Browser illustration of the warehouse-demo floor with a recorded path. It redraws data,
  * it is not the native renderer. `progress` is the number of path moves to show (all when omitted).
  */
-export function RouteGrid({ path, progress, highlight = [], className, title }: { path?: readonly (readonly number[])[]; progress?: number; highlight?: string[]; className?: string; title: string }) {
+export function RouteGrid({ scene, path, progress, highlight = [], className, title }: { scene: typeof warehouseScene; path?: readonly (readonly number[])[]; progress?: number; highlight?: string[]; className?: string; title: string }) {
   const width = scene.width * CELL;
   const height = scene.height * CELL;
   const center = (cell: readonly number[]) => [cell[0] * CELL + CELL / 2, cell[1] * CELL + CELL / 2] as const;
