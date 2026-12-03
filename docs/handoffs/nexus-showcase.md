@@ -35,7 +35,7 @@ private, no-store caching. Interactive evidence is delivered as props after auth
 
 ### Unchanged
 
-Registry backend (`features/registry/**`, `app/api/**`), migrations, RLS, grants, Auth/session/middleware, platform
+Registry commands, migrations, RLS, grants, Auth/session/middleware, platform
 RBAC, `features/platform/source.ts` fixtures, feature-flag defaults and deployment configuration. Next.js output tracing includes the private media files, and the existing authenticated browser matrix runs a NEXUS acceptance test on disposable Supabase.
 
 ## Production state (read-only inspection, Supabase `ai-generator-v2`, 2026-12-03)
@@ -56,7 +56,7 @@ RBAC, `features/platform/source.ts` fixtures, feature-flag defaults and deployme
    - `REGISTRY_INTERNAL_WRITE_HTTP_ENABLED`
    - `REGISTRY_DRAFT_REVIEW_ENABLED`
 
-   Keep release commands, quarantine and all review or versioning grants disabled for this activation.
+   Verify `NEXT_PUBLIC_SITE_URL` resolves to the production origin `https://www.ai-mdc.com`. Registry HTTP also uses this configured origin when the runtime request URL contains an internal host. Keep release commands, quarantine and all review or versioning grants disabled for this activation.
 
 2. With separate production database approval, run the following bootstrap transaction once. It rechecks the Owner and aborts if the slug or the qualification is already present. Substitute the confirmed Owner email and review the proposed 90-day expiry before activation.
 

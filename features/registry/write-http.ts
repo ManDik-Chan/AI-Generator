@@ -3,6 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { MAX_JSON_BYTES, parseStrictJson } from "./canonical";
+import { matchesRegistryOrigin } from "./http-origin";
 import { createRegistryProjectCommand } from "./internal";
 import { editRegistryDraft, RegistryProtocolError } from "./protocol";
 import {
@@ -70,7 +71,8 @@ export function createRegistryWriteHandler(now: () => number = Date.now) {
     if (request.url.length > 2048) return fail("INVALID_INPUT");
     const url = new URL(request.url);
     const site = request.headers.get("sec-fetch-site");
-    if (request.headers.get("origin") !== url.origin || (site !== null && site !== "same-origin" && site !== "none")) {
+    const origin = request.headers.get("origin");
+    if (!origin || !matchesRegistryOrigin(origin, url) || (site !== null && site !== "same-origin" && site !== "none")) {
       return fail("FORBIDDEN");
     }
     const bucket = Math.floor(now() / 60_000);

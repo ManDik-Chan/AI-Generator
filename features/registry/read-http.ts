@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { draftDTOSchema, versionDTOSchema } from "./contracts";
 import { hashSnapshot } from "./canonical";
+import { matchesRegistryOrigin } from "./http-origin";
 import { getRegistryDraft, getRegistryDraftHead, getRegistryReview, RegistryProtocolError } from "./protocol";
 import { reviewDTOSchema } from "./read-contracts";
 import { pageSchema, projectReadDTOSchema, projectSummaryDTOSchema, qualificationsDTOSchema,
@@ -91,7 +92,7 @@ export function createRegistryReadHandler(now: () => number = Date.now) {
     if (request.url.length > 2048 || path.length > 5 || request.body !== null || request.headers.has("transfer-encoding")
       || (request.headers.has("content-length") && request.headers.get("content-length") !== "0")) return failure("INVALID_INPUT", 422);
     const url = new URL(request.url), origin = request.headers.get("origin"), site = request.headers.get("sec-fetch-site");
-    if ((origin !== null && origin !== url.origin) || (site !== null && !["same-origin", "none"].includes(site))) return failure("FORBIDDEN", 403);
+    if ((origin !== null && !matchesRegistryOrigin(origin, url)) || (site !== null && !["same-origin", "none"].includes(site))) return failure("FORBIDDEN", 403);
     const time = now();
     if (time - windowStart >= 60_000 || time < windowStart) { windowStart = time; globalCount = 0; counts.clear(); }
     globalCount++;
