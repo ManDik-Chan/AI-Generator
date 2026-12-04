@@ -109,10 +109,10 @@ export const courses: Course[] = [
       { title: "数据层", technology: "MySQL / DECIMAL", responsibility: "保存业务数据及历史单价快照" },
     ],
     steps: [
-      { title: "草稿建单", operation: "POST /inbound", detail: "选择商品、库位、日期与数量。工作台通过真实仓库和商品记录校验选择。", result: "入库单可修订，库存未增加。" },
+      { title: "草稿建单", operation: "POST /api/v1/stock-records", detail: "选择商品、库位、日期与数量。工作台通过真实仓库和商品记录校验选择。", result: "入库单可修订，库存未增加。" },
       { title: "锁定与确认", operation: "CatalogService.confirmInbound", detail: "先锁单，再核对修订号、商品及目标库位容量。库存更新与状态修改属于同一事务。", result: "库存增加，入库单保存确认时的单价。" },
       { title: "冲销与对账", operation: "CatalogService.reverseInbound", detail: "复核已确认入库单并提交冲销。库存条件冲突时事务拒绝，确认记录可供审计。", result: "扣回已入库数量，记录保留冲销状态。" },
-      { title: "验证四项统计", operation: "Analytics Mapper", detail: "对比仓内价格极值和均值、各库高于均值的商品、高于 100 万的仓库，以及入库金额相对 10 万的分类。", result: "金额字段按数据库精度计算，展示保留两位小数。" },
+      { title: "验证四项统计", operation: "Analytics Mapper", detail: "对比仓内价格极值和均值、库存总额高于仓库均值的仓库数量、高于 100 万的仓库数量，以及入库金额相对 10 万的分类。", result: "金额字段按数据库精度计算，展示保留两位小数。" },
     ],
     stageValues: inboundStages,
     charts: [
@@ -122,7 +122,7 @@ export const courses: Course[] = [
         note: Number(value).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
       })) },
       { title: "统计期内实体数量", caption: "仓内最低 99,999.99、均值 100,000.00、最高 100,000.01。", max: 3, rows: [
-        { label: "计算仓内价格的商品", value: ssm.warehouse.productCount }, { label: "返回高于均值商品的仓库", value: ssm.aboveAverage },
+        { label: "计算仓内价格的商品", value: ssm.warehouse.productCount }, { label: "库存总额高于仓库均值", value: ssm.aboveAverage },
         { label: "高于 100 万的仓库", value: ssm.aboveOneMillion }, { label: "确认且冲销成功的入库单", value: ssm.confirmedAndReversed },
       ] },
     ],
