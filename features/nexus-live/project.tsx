@@ -54,7 +54,7 @@ export function NexusDefense() {
       <ul className="divide-y divide-border/20 rounded-card border border-border/20 bg-surface">
         {courses.map(course => (
           <li key={course.slug}>
-            <Link className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-background sm:px-5" href={"/projects/nexus/defense/" + course.slug}>
+            <Link className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-background sm:px-5" href={course.href} prefetch={false}>
               <span><span className="block font-medium">{course.subject}</span><span className="mt-1 block text-sm text-muted-foreground">{course.title}</span></span>
               <ArrowUpRight aria-hidden className="size-4 shrink-0" />
             </Link>

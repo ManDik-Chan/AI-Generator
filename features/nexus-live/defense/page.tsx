@@ -118,12 +118,12 @@ export function DefensePage({ course }: { course: (typeof courses)[number] }) {
             {course.discussion.map(point => <li key={point}>{point}</li>)}
           </ol>
         </div>
-        <Button asChild size="sm" variant="outline"><a href={"/showcase/nexus/docs/" + course.manual} rel="noreferrer" target="_blank">源码及接口索引<ArrowUpRight aria-hidden className="size-4" /></a></Button>
+        <Button asChild size="sm" variant="outline"><a href={course.manualHref} rel="noreferrer" target="_blank">源码及接口索引<ArrowUpRight aria-hidden className="size-4" /></a></Button>
       </section>
 
       <nav aria-label="其他课程答辩" className="flex flex-wrap gap-2 border-t border-border/25 pt-5">
         {courses.filter(item => item !== course).map(item => (
-          <Button asChild key={item.slug} size="sm" variant="outline"><Link href={"/projects/nexus/defense/" + item.slug} prefetch={false}>{item.subject}<ArrowRight aria-hidden className="size-4" /></Link></Button>
+          <Button asChild key={item.slug} size="sm" variant="outline"><Link href={item.href} prefetch={false}>{item.subject}<ArrowRight aria-hidden className="size-4" /></Link></Button>
         ))}
       </nav>
     </main>

@@ -8,6 +8,7 @@ export type Comparison = { title: string; caption: string; max: number; rows: Gr
 type Layer = { title: string; technology: string; responsibility: string };
 type Course = {
   slug: string;
+  href: string;
   subject: string;
   title: string;
   intro: string;
@@ -20,7 +21,7 @@ type Course = {
   module: WorkbenchModule;
   source: { file: string; first: number; source: string };
   discussion: string[];
-  manual: string;
+  manualHref: string;
 };
 
 const { warehouse, ssm, model, performance } = proof;
@@ -68,7 +69,7 @@ const inboundStages: StageValues = [0, 1, 0, 0].map(value => [
 
 export const courses: Course[] = [
   {
-    slug: "warehouse", subject: "B/S 项目实训", title: "从商品检索到仓储调拨",
+    slug: "warehouse", href: "/projects/nexus/defense/warehouse", subject: "B/S 项目实训", title: "从商品检索到仓储调拨",
     intro: "沿一笔实训调拨检查页面路由、角色权限和库存生命周期，再复测类似操作。",
     focus: ["服务端分页与 URL 状态", "审批预留与过账", "页面响应"],
     architecture: [
@@ -95,11 +96,11 @@ export const courses: Course[] = [
     ],
     demo: ["登录后进入「商品」，筛选 SKU-001，切换仓库或每页条数并核对 URL。", "进入「调拨规划」，提交 A-01 到 B-02 的新调拨。管理员审批后，在「任务」查看预留和状态。", "刷新同一任务，核对当前库存与路线；现场环境需要模拟器完成已经审批的任务才能看到过账。"],
     module: { label: "打开实时仓储工作台", description: "登录后可查询商品与库存，创建调拨并跟踪任务。", path: "/overview" },
-    source: proof.source.browser, manual: "warehouse.md",
+    source: proof.source.browser, manualHref: "/showcase/nexus/docs/warehouse.md",
     discussion: ["trim 先消除首尾空格，长度检查及时显示反馈。", "超过上限时提前返回，当前路由和结果保持不变。", "router.push 显式将页码改为 1，避免新筛选仍停留在旧列表的高页码。"],
   },
   {
-    slug: "ssm", subject: "软件框架技术（SSM）", title: "库存事务与四项统计",
+    slug: "ssm", href: "/projects/nexus/defense/ssm", subject: "软件框架技术（SSM）", title: "库存事务与四项统计",
     intro: "先沿入库确认链追踪一次数据库写入，再核对冲销、并发更新和四项课程统计。",
     focus: ["CRUD 与修订检查", "确认 / 冲销事务", "精确金额与统计边界"],
     architecture: [
@@ -128,11 +129,11 @@ export const courses: Course[] = [
     ],
     demo: ["使用有写权限的 NEXUS 账号，在「仓库」和「商品」新建并修改实验记录。", "打开「入库单」创建草稿，确认前后核对相同库位库存；冲销该单，复核恢复值。", "打开「统计分析」，依次检查四项查询、筛选条件和阈值分类。"],
     module: { label: "打开实时 SSM 工作台", description: "可以维护仓库、商品和入库单，并查看四项统计。", path: "/stock-records" },
-    source: proof.source.warehouse, manual: "ssm.md",
+    source: proof.source.warehouse, manualHref: "/showcase/nexus/docs/ssm.md",
     discussion: ["lockInbound 锁定目标行，replayed 允许按同一修订和操作者安全重试。", "requireRevision 和 requireDraft 阻止旧版本覆盖和状态非法的写入。", "stock.receive 与 finalizeInbound 同处事务。若第二次写入失败，前一次库存更新随事务回滚。"],
   },
   {
-    slug: "agent", subject: "人工智能应用", title: "从自然语言到可核验路线",
+    slug: "agent", href: "/projects/nexus/defense/agent", subject: "人工智能应用", title: "从自然语言到可核验路线",
     intro: "跟踪本机模型、工具链及路线验证。提交一条新请求，查看这次运行自己的工具轨迹。",
     focus: ["本机 Qwen2-7B 推理", "工具调用与人工确认", "四邻域 A*"],
     architecture: [
@@ -153,11 +154,11 @@ export const courses: Course[] = [
     ],
     demo: ["以操作员登录后提交「从 A-01 调拨 2 件 SKU-001 到 B-02。」或现场改动数量。", "等待返回，展开本次运行的推理与工具时间线，逐项核对库存、场景、A* 和最短路径验证。", "继续追问修改数量并检查新旧计划关联。仅在确需创建任务时点击确认。"],
     module: { label: "打开实时 Agent 工作台", description: "需要操作员账号，现场会发起新的本机模型推理。", path: "/agent" },
-    source: proof.source.guard, manual: "agent.md",
+    source: proof.source.guard, manualHref: "/showcase/nexus/docs/agent.md",
     discussion: ["模型只接收有限的候选动作，actions.includes 在应用侧再次拦截越界动作。", "resolveInput 将模型结果与请求原文、上次通过验算的参数对照。", "缺字段返回 needs_input 供用户补充，超出范围则通过明确错误码拒绝。"],
   },
   {
-    slug: "graphics", subject: "计算机图形学", title: "同一场景的网页交互与 OpenGL",
+    slug: "graphics", href: "/projects/nexus/defense/graphics", subject: "计算机图形学", title: "同一场景的网页交互与 OpenGL",
     intro: "从同一份 scene/v1 场景出发，说明交互投影、变换链和原生渲染实验。",
     focus: ["scene/v1 双端复核", "相机、投影与父子变换", "单变量帧差"],
     architecture: [
@@ -177,7 +178,7 @@ export const courses: Course[] = [
     })) }],
     demo: ["打开「仓库模拟」，在实时 Canvas 2D 三维投影里拖动旋转、缩放并选择一个库位。", "加载当前调拨任务，检查路线并下载场景 JSON。", "在 Windows 上运行 Nexus.exe --scene nexus-scene.json。核对两端的网格坐标和任务路径，用原生快捷键切换相机及实验。"],
     module: { label: "打开实时仓库场景", description: "可直接操作 Canvas 2D 三维投影，并从本次场景导出原生程序输入。", path: "/simulation" },
-    source: proof.source.graphics, manual: "graphics.md",
+    source: proof.source.graphics, manualHref: "/showcase/nexus/docs/graphics.md",
     discussion: ["camera 以焦点为基准计算轨道相机的位置，半径与缩放影响观察距离。", "lookAt 将世界坐标变到观察空间；perspective 依据视口、视野和裁剪面生成投影。", "projection * view 按列向量约定组合矩阵，模型矩阵在后续绘制逐物体应用。"],
   },
 ];
