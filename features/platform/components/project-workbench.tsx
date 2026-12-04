@@ -80,7 +80,7 @@ export function ProjectWorkbench({ modules, prefix, readyMessage, navigateMessag
             if (frame.current?.contentDocument?.contentType === "text/plain") setStatus("unavailable");
           }}
           ref={frame}
-          sandbox="allow-scripts allow-same-origin allow-downloads"
+          sandbox="allow-scripts allow-same-origin allow-downloads allow-forms"
           src={prefix + initial}
           title="课程工作台"
         />

@@ -104,6 +104,7 @@ test("NEXUS owner can save a private draft and open the project workbench", asyn
       expect(response.status()).toBe(503);
       await expect(button).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator('iframe[title="课程工作台"]')).toHaveAttribute("src", target);
+      await expect(page.locator('iframe[title="课程工作台"]')).toHaveAttribute("sandbox", /(?:^| )allow-forms(?: |$)/);
       await expect(page.getByText("工作台暂时不可用，再选一次模块可重试。")).toBeVisible();
     }
 

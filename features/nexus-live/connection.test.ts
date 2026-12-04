@@ -52,6 +52,7 @@ describe("NEXUS runtime connection", () => {
     expect(response.status).toBe(412);
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("content-security-policy")).toContain("form-action 'none'");
     expect(response.headers.get("x-request-id")).toBe("run-1");
     expect(response.headers.get("www-authenticate")).toBe("Bearer");
   });
