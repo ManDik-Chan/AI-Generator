@@ -10,7 +10,6 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "项目" };
 
 export default async function ProjectsPage() {
-  await requireUser();
-  const registry = await listMyRegistryProjects();
+  const [, registry] = await Promise.all([requireUser(), listMyRegistryProjects()]);
   return <AppShell mobileTitle="项目" variant="wide"><ProjectsIndex mode="live" projects={listMyProjects().data} registry={registry} runs={listMyRuns().data} /></AppShell>;
 }

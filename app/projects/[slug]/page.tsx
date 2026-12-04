@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { NexusFrame } from "@/features/nexus-showcase/components/nexus-frame";
-import { pageFrame } from "@/features/nexus-showcase/components/parts";
-import { NexusOverview } from "@/features/nexus-showcase/pages/overview";
-import { NEXUS_PROJECT_SLUG } from "@/features/nexus-showcase/project";
+import { NEXUS_PROJECT_SLUG, NexusEvidence, NexusWorkbench, nexusArchitecture, nexusDocs } from "@/features/nexus-live/project";
 import { ProjectConsole } from "@/features/platform/components/project-console";
-import { RegistryProjectFacts, RegistryProjectOverview } from "@/features/platform/components/registry-projects";
+import { RegistryProjectFacts, RegistryProjectOverview, registryEditorHref } from "@/features/platform/components/registry-projects";
 import { getMyRegistryProjectBySlug } from "@/features/platform/registry-source";
 import { getMyProject } from "@/features/platform/source";
+import type { PlatformProject } from "@/features/platform/types";
 import { requireUser } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -22,16 +20,35 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function ProjectConsolePage({ params }: { params: Promise<{ slug: string }> }) {
-  await requireUser();
   const { slug } = await params;
+  const [, registry] = await Promise.all([requireUser(), getMyRegistryProjectBySlug(slug)]);
 
-  // A persisted Registry project wins: it is only returned for an active member with live qualification.
-  const registry = await getMyRegistryProjectBySlug(slug);
-  const project = registry.status === "ok" ? registry.project : undefined;
-  if (project && project.slug === NEXUS_PROJECT_SLUG) {
-    return <NexusFrame><NexusOverview projectFacts={<div className={pageFrame}><RegistryProjectFacts project={project} /></div>} /></NexusFrame>;
+  const record = registry.status === "ok" ? registry.project : undefined;
+  if (record) {
+    const name = record.manifest?.name ?? record.slug;
+    if (record.slug !== NEXUS_PROJECT_SLUG || record.visibility !== "PRIVATE") {
+      return <AppShell mobileTitle={name} variant="wide"><RegistryProjectOverview project={record} /></AppShell>;
+    }
+    const summary = record.manifest?.summary ?? "草稿内容尚未写入。";
+    const project: PlatformProject = {
+      slug, name, summary, tagline: "", provenance: "real", visibility: record.visibility,
+      category: record.manifest?.category ?? "other", owner: "", art: "slate",
+      version: record.manifest?.version ?? "—", draftState: record.draft.state,
+      updated: record.updatedAt.slice(0, 10), ownedByViewer: record.roles.includes("OWNER"),
+      integration: "SHOWCASE", claims: record.manifest?.researchClaims ?? [], capabilities: [],
+      architecture: nexusArchitecture, docs: nexusDocs,
+      members: [{ name: "当前账户", roles: record.roles }],
+      assets: [], releases: [], runs: [], tags: [], overview: [], benchmarks: [],
+    };
+    return <AppShell mobileTitle={name} variant="wide">
+      <ProjectConsole mode="live" project={project} registry={{
+        facts: <RegistryProjectFacts project={record} />, editorHref: registryEditorHref(record),
+        runs: <NexusWorkbench />,
+        evidence: <NexusEvidence />,
+        integrationLabel: "NEXUS 实时工作台",
+      }} />
+    </AppShell>;
   }
-  if (project) return <AppShell mobileTitle={project.manifest?.name ?? project.slug} variant="wide"><RegistryProjectOverview project={project} /></AppShell>;
 
   // Otherwise the existing sample projects, still labelled as samples by ProjectConsole.
   const sample = getMyProject(slug).data;

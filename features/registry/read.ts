@@ -2,12 +2,12 @@ import "server-only";
 
 import { z } from "zod";
 import { versionDTOSchema } from "./contracts";
-import { getRegistryReviewInContext, readRegistryDraftTransaction } from "./protocol";
+import { describeRegistryDraft, getRegistryReviewInContext, readRegistryDraftTransaction } from "./protocol";
 import { releaseETag } from "./release";
 import { REGISTRY_ACTION_ROLES, reviewDTOSchema } from "./read-contracts";
 import { pageSchema, projectReadDTOSchema, projectSummaryDTOSchema, qualificationDTOSchema, qualificationsDTOSchema,
   releaseHeadReadDTOSchema, releaseRecordDTOSchema, releaseRequestDTOSchema, type QualificationDTO } from "./query-contracts";
-import { authorizeProject, enabledRead, pageInput, parse, projectInput, readTransaction, tokenInput, type ReadContext } from "./read-context";
+import { authorizeProject, authorizeProjects, enabledRead, pageInput, parse, projectInput, readTransaction, tokenInput, type ReadContext } from "./read-context";
 import { fail, RELEASE_POLICY_REVISION } from "./release-context";
 
 type ProjectInput = z.input<typeof projectInput>;
@@ -44,15 +44,63 @@ export async function getRegistryQualifications(input: z.input<typeof tokenInput
     result: qualificationsDTOSchema.parse({ actions: await qualifications(ctx), create: await createQualification(ctx) }),
   }));
 }
+async function visibleProjects(ctx: ReadContext, limit: number, after?: string) {
+  const candidates = await ctx.tx.project.findMany({ where: { archivedAt: null, ...(after ? { id: { gt: after } } : {}),
+    memberships: { some: { subjectId: ctx.actor.id, active: true, roles: { isEmpty: false } } } },
+    select: { id: true }, orderBy: { id: "asc" }, take: limit + 1 });
+  return authorizeProjects(ctx, candidates.map(({ id }) => id));
+}
+
 export async function listRegistryProjects(input: z.input<typeof tokenInput> & PageInput) {
   const args = parse(globalPageInput, input);
   return readTransaction(args.accessToken, "READ_DRAFT", async ctx => {
-    const candidates = await ctx.tx.project.findMany({ where: { archivedAt: null, ...(args.after ? { id: { gt: args.after } } : {}),
-      memberships: { some: { subjectId: ctx.actor.id, active: true, roles: { isEmpty: false } } } },
-      select: { id: true }, orderBy: { id: "asc" }, take: args.limit + 1 });
-    const rows = [];
-    for (const candidate of candidates) rows.push(summary(await authorizeProject(ctx, candidate.id)));
+    const rows = (await visibleProjects(ctx, args.limit, args.after)).map(summary);
     return { result: pageSchema(projectSummaryDTOSchema).parse(page(rows, args.limit)) };
+  });
+}
+
+async function dashboardDrafts(ctx: ReadContext, projects: Awaited<ReturnType<typeof visibleProjects>>) {
+  if (!projects.length) return [];
+  const drafts = await ctx.tx.projectDraft.findMany({
+    where: { projectId: { in: projects.map(project => project.id) } },
+    orderBy: [{ projectId: "asc" }, { createdAt: "desc" }, { id: "desc" }],
+    distinct: ["projectId"],
+  });
+  const latest = new Map(drafts.map(draft => [draft.projectId, draft]));
+  return projects.map(project => {
+    const draft = latest.get(project.id) ?? fail("NOT_FOUND", 404);
+    const { content, contentHash } = describeRegistryDraft(draft, project);
+    return {
+      ...summary(project),
+      updatedAt: draft.updatedAt.toISOString(),
+      draft: { revision: draft.revision, state: draft.state, contentHash },
+      content,
+    };
+  });
+}
+
+/** Dashboard reads reuse the same live-session, qualification and member checks. */
+export async function listRegistryProjectCards(input: z.input<typeof tokenInput> & PageInput) {
+  const args = parse(globalPageInput, input);
+  return readTransaction(args.accessToken, "READ_DRAFT", async ctx => {
+    const { items, nextCursor } = page(await visibleProjects(ctx, args.limit, args.after), args.limit);
+    return { items: await dashboardDrafts(ctx, items), nextCursor };
+  });
+}
+
+export async function readRegistryProjectBySlug(token: string, slug: string, includeDraft: true): Promise<Awaited<ReturnType<typeof dashboardDrafts>>[number] | undefined>;
+export async function readRegistryProjectBySlug(token: string, slug: string, includeDraft: false): Promise<ReturnType<typeof summary> | undefined>;
+export async function readRegistryProjectBySlug(token: string, slug: string, includeDraft: boolean) {
+  return readTransaction(token, "READ_DRAFT", async ctx => {
+    const record = await ctx.tx.project.findFirst({
+      where: { slug, archivedAt: null, memberships: { some: { subjectId: ctx.actor.id, active: true, roles: { isEmpty: false } } } },
+      select: { id: true },
+    });
+    if (!record) return undefined;
+    const project = await authorizeProject(ctx, record.id);
+    if (!includeDraft) return summary(project);
+    const [card] = await dashboardDrafts(ctx, [project]);
+    return card;
   });
 }
 export async function getRegistryProject(input: ProjectInput) {

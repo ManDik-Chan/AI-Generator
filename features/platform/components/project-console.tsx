@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, ShieldCheck, UserPlus } from "lucide-react";
+import type { ReactNode } from "react";
 
 import type { ShellMode } from "@/components/layout/navigation";
 import { ArtSurface } from "@/components/platform/art";
-import { DemoNotice, SampleTag, SectionHead, SpecRow, StatusPill, ToneBadge, delay } from "@/components/platform/primitives";
+import { DemoNotice, EmptyBlock, SampleTag, SectionHead, SpecRow, StatusPill, ToneBadge, delay } from "@/components/platform/primitives";
 import { Tabs } from "@/components/platform/tabs";
 import { Button } from "@/components/ui/button";
 import { ArchitectureDiagram, CapabilityList, ClaimsList, DocsList, ReleasesTimeline } from "@/features/platform/components/sections";
@@ -81,7 +82,7 @@ function AssetsPanel({ project }: { project: PlatformProject }) {
   );
 }
 
-function MembersPanel({ project }: { project: PlatformProject }) {
+function MembersPanel({ project, managed }: { project: PlatformProject; managed?: boolean }) {
   return (
     <div className="grid gap-10 min-[1024px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <ul className="border-t border-border/12">
@@ -99,17 +100,29 @@ function MembersPanel({ project }: { project: PlatformProject }) {
         <ShieldCheck aria-hidden="true" className="size-5" />
         <p className="mt-4 text-sm font-medium">成员权限只在本项目内有效</p>
         <p className="mt-2 text-[.8125rem] leading-5 text-muted-foreground">成员身份不授予平台管理权限，也不能读取其他成员或使用者的私人数据。审核与发布是两个独立角色。</p>
-        <Button className="mt-5" disabled size="sm" variant="outline"><UserPlus className="size-3.5" />邀请成员</Button>
-        <p className="mt-2 text-[.6875rem] text-muted-foreground">演示状态：邀请需要 Registry 部署后开放。</p>
+        {managed ? <p className="mt-2 text-[.75rem] text-muted-foreground">此处显示当前账户的有效项目角色。</p> : <>
+          <Button className="mt-5" disabled size="sm" variant="outline"><UserPlus className="size-3.5" />邀请成员</Button>
+          <p className="mt-2 text-[.6875rem] text-muted-foreground">演示状态：邀请需要 Registry 部署后开放。</p>
+        </>}
       </div>
     </div>
   );
 }
 
-export function ProjectConsole({ project, mode }: { project: PlatformProject; mode: ShellMode }) {
+export interface RegistryConsolePanels {
+  facts: ReactNode;
+  editorHref: string;
+  runs: ReactNode;
+  evidence: ReactNode;
+  integrationLabel: string;
+}
+
+export function ProjectConsole({ project, mode, registry }: { project: PlatformProject; mode: ShellMode; registry?: RegistryConsolePanels }) {
   const base = mode === "demo" ? "/platform/projects" : "/projects";
   const integration = integrationMeta[project.integration];
-  const publicPage = project.visibility !== "PRIVATE";
+  const integrationLabel = registry?.integrationLabel ?? `${integration.level} · ${integration.label}`;
+  const publicPage = project.visibility !== "PRIVATE" && !registry;
+  const manage = registry ? <Button asChild variant="outline"><Link href={registry.editorHref} prefetch={false}>打开 Registry<ArrowUpRight className="size-4" /></Link></Button> : null;
 
   const tabs = [
     {
@@ -126,27 +139,31 @@ export function ProjectConsole({ project, mode }: { project: PlatformProject; mo
               <SpecRow label="可见性">{visibilityMeta[project.visibility].label}</SpecRow>
               <SpecRow label="状态">{draftStateMeta[project.draftState].label}</SpecRow>
               <SpecRow label="版本"><span className="font-code">{formatVersion(project.version)}</span></SpecRow>
-              <SpecRow label="接入方式">{integration.level} · {integration.label}</SpecRow>
+              <SpecRow label="接入方式">{integrationLabel}</SpecRow>
               <SpecRow label="类别">{categoryLabels[project.category]}</SpecRow>
-              <SpecRow label="所有者">{project.owner}</SpecRow>
+              {project.owner ? <SpecRow label="所有者">{project.owner}</SpecRow> : null}
               <SpecRow label="更新">{project.updated}</SpecRow>
             </dl>
           </div>
-          <CapabilityList project={project} />
-          <ClaimsList project={project} />
+          {registry?.facts}
+          {!registry || project.capabilities.length ? <CapabilityList project={project} /> : null}
+          {!registry || project.claims.length ? <ClaimsList project={project} /> : null}
         </div>
       ),
     },
-    { id: "runs", label: "运行", count: project.runs.length, content: <RunSimulator capabilities={project.capabilities} initialRuns={project.runs} /> },
-    { id: "assets", label: "资产", count: project.assets.length, content: <AssetsPanel project={project} /> },
+    { id: "runs", label: "运行", count: registry ? undefined : project.runs.length,
+      content: registry ? registry.runs : <RunSimulator capabilities={project.capabilities} initialRuns={project.runs} /> },
+    { id: "assets", label: "资产", count: registry ? undefined : project.assets.length,
+      content: registry ? registry.evidence : <AssetsPanel project={project} /> },
     { id: "architecture", label: "架构", content: <ArchitectureDiagram project={project} /> },
     { id: "docs", label: "文档", count: project.docs.length, content: <DocsList project={project} /> },
-    { id: "releases", label: "版本与发布", count: project.releases.length, content: <ReleasesTimeline project={project} /> },
-    { id: "members", label: "成员", count: project.members.length, content: <MembersPanel project={project} /> },
+    { id: "releases", label: "版本与发布", count: registry ? undefined : project.releases.length,
+      content: registry ? <EmptyBlock title="在 Registry 查看版本、审核与发布" action={manage}>当前草稿版本 {project.version}。</EmptyBlock> : <ReleasesTimeline project={project} /> },
+    { id: "members", label: "成员", count: registry ? undefined : project.members.length, content: <MembersPanel project={project} managed={Boolean(registry)} /> },
     {
       id: "settings",
       label: "设置",
-      content: (
+      content: registry ? <EmptyBlock title="项目设置" action={manage}>当前可见性为{visibilityMeta[project.visibility].label}。可用操作由 Registry 按项目角色和资格决定。</EmptyBlock> : (
         <div className="max-w-[56rem] space-y-12">
           <VisibilitySettings initial={project.visibility} />
           <section>
@@ -179,20 +196,20 @@ export function ProjectConsole({ project, mode }: { project: PlatformProject; mo
           <div className="enter flex flex-wrap items-center gap-2" style={delay(80)}>
             <ToneBadge tone={visibilityMeta[project.visibility].tone}>{visibilityMeta[project.visibility].label}</ToneBadge>
             <ToneBadge tone={draftStateMeta[project.draftState].tone}>{draftStateMeta[project.draftState].label}</ToneBadge>
-            <span className="font-code text-[.75rem] text-muted-foreground">{formatVersion(project.version)} · {integration.level} {integration.label}</span>
+            <span className="font-code text-[.75rem] text-muted-foreground">{formatVersion(project.version)} · {integrationLabel}</span>
           </div>
           <h1 className="mt-3 text-[clamp(2.25rem,4.6vw,4rem)] font-medium leading-[1.04] tracking-[-.04em]"><span className="title-line"><span>{project.name}</span></span></h1>
           <p className="enter mt-3 max-w-[40rem] text-[.9375rem] leading-7 text-muted-foreground" style={delay(220)}>{project.tagline}</p>
         </div>
         <div className="enter flex flex-col gap-2 min-[521px]:flex-row min-[1024px]:shrink-0" style={delay(300)}>
           {publicPage ? <Button asChild variant="outline"><Link href={`/explore/${project.slug}`} prefetch={false}>查看公开页<ArrowUpRight className="size-4" /></Link></Button> : null}
-          <Button asChild><a href="#runs">新建运行</a></Button>
+          <Button asChild><a href="#runs">{registry ? "打开工作台" : "新建运行"}</a></Button>
         </div>
       </header>
 
-      <DemoNotice className="mt-8" action={project.provenance === "sample" ? <SampleTag>示例项目</SampleTag> : <StatusPill status="dev" />}>
+      {!registry ? <DemoNotice className="mt-8" action={project.provenance === "sample" ? <SampleTag>示例项目</SampleTag> : <StatusPill status="dev" />}>
         Project Registry 尚未部署：这是项目控制台的完整界面，运行、设置与邀请只在本页模拟，不会保存，也不调用任何服务。
-      </DemoNotice>
+      </DemoNotice> : null}
 
       <Tabs className="mt-10" items={tabs} label="项目控制台" />
     </div>

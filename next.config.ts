@@ -3,7 +3,7 @@ import { buildSecurityHeaders } from "./lib/security/headers";
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
-  outputFileTracingIncludes: { "/showcase/nexus/\\[collection\\]/\\[file\\]": ["./features/nexus-showcase/assets/**/*"] },
+  outputFileTracingIncludes: { "/showcase/nexus/\\[collection\\]/\\[file\\]": ["./features/nexus-showcase/assets/**/*", "./features/nexus-live/evidence/*"] },
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   reactStrictMode: true,
@@ -13,7 +13,14 @@ const nextConfig: NextConfig = {
   // blocking costs nothing.
   htmlLimitedBots: /.*/,
   async headers() {
-    return [{ source: "/:path*", headers: buildSecurityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL) }];
+    const headers = buildSecurityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL);
+    return [
+      { source: "/:path*", headers },
+      { source: "/projects/nexus", headers: headers
+        .filter(({ key }) => key === "Content-Security-Policy-Report-Only")
+        .map(({ key, value }) => ({ key, value: value.replace("frame-src 'none'", "frame-src 'self'") })) },
+      { source: "/nexus/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+    ];
   },
 };
 

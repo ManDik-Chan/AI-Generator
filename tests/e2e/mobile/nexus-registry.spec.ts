@@ -7,12 +7,14 @@ import draft from "../../../docs/handoffs/nexus-registry-draft.json";
 import { createIsolatedE2eUser, recordE2eSensitiveValue } from "../support/isolated-user";
 
 const overview = "/projects/nexus";
-const paths = ["operations", "inventory", "dispatch", "digital-twin"].map((module) => overview + "/" + module);
+const targets = ["/nexus/overview", "/nexus/stock-records", "/nexus/agent", "/nexus/simulation"];
 const image = "/showcase/nexus/native/target-baseline.webp";
+const docs = "/showcase/nexus/docs/source-index.md";
+const modules = ["仓储作业", "SSM 库存业务", "AI 智能调度", "计算机图形学"];
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("NEXUS owner can save a private draft and open each experience", async ({ page, browser, baseURL }, testInfo) => {
+test("NEXUS owner can save a private draft and open the project workbench", async ({ page, browser, baseURL }, testInfo) => {
   test.setTimeout(120_000);
   const dbUrl = process.env.TEST_DATABASE_URL;
   const supabaseUrl = process.env.SUPABASE_TEST_URL;
@@ -24,9 +26,11 @@ test("NEXUS owner can save a private draft and open each experience", async ({ p
     throw new Error("NEXUS browser acceptance requires disposable local infrastructure.");
   }
 
-  await page.goto(paths[0]);
+  await page.goto(overview);
   await expect(page).toHaveURL(/\/login/);
   expect((await page.request.get(image)).status()).toBe(404);
+  expect((await page.request.get(docs)).status()).toBe(404);
+  expect((await page.request.get(targets[0])).status()).toBe(404);
 
   const owner = await createIsolatedE2eUser(page, testInfo, "nexus-owner");
   const otherContext = await browser.newContext({ baseURL });
@@ -83,31 +87,29 @@ test("NEXUS owner can save a private draft and open each experience", async ({ p
     expect(media.status()).toBe(200);
     expect(media.headers()["content-type"]).toContain("image/webp");
     expect(media.headers()["cache-control"]).toContain("no-store");
-    for (const href of paths) {
-      const link = page.getByRole("navigation", { name: "NEXUS 项目" }).locator(`a[href="${href}"]`);
-      await link.click();
-      await expect(link).toHaveAttribute("aria-current", "page");
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      if (href.endsWith("/operations")) {
-        await page.getByRole("tab", { name: "入库", exact: true }).click();
-        await expect(page.getByRole("tabpanel").getByRole("img")).toHaveAttribute("src", /p4-05-inbound/);
-      } else if (href.endsWith("/inventory")) {
-        await page.getByRole("button", { name: "下一步", exact: true }).click();
-        await expect(page.getByText(/quantity: 2/)).toBeVisible();
-      } else if (href.endsWith("/dispatch")) {
-        await page.getByRole("button", { name: "下一步", exact: true }).click();
-        await expect(page.getByText(/1 \/ [0-9]+ 步/)).toBeVisible();
-      } else {
-        await page.getByRole("tab", { name: "仓库全景", exact: true }).click();
-        await expect(page.getByRole("img", { name: /原生渲染帧.*全景/ })).toHaveAttribute("src", /seq-overview-000/);
-        await page.getByRole("tab", { name: /Phong 光照/ }).click();
-        await expect(page.getByText("环境光、漫反射与高光", { exact: false }).first()).toBeVisible();
-      }
+    const tabs = page.getByRole("tablist", { name: "项目控制台" });
+    await expect(tabs.getByRole("tab")).toHaveCount(8);
+    await tabs.getByRole("tab", { name: "文档" }).click();
+    await expect(page.getByRole("link", { name: /四科接口与源码总索引/ })).toBeVisible();
+    const guide = await page.request.get(docs);
+    expect(guide.status()).toBe(200);
+    expect(guide.headers()["cache-control"]).toContain("no-store");
+    await tabs.getByRole("tab", { name: "运行" }).click();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    for (const [index, label] of modules.entries()) {
+      const button = page.getByRole("button", { name: label, exact: true });
+      const target = targets[index];
+      const [response] = await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === target), button.click()]);
+      // The browser CI has no desktop runtime. Live warehouse behavior is exercised independently.
+      expect(response.status()).toBe(503);
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator('iframe[title="课程工作台"]')).toHaveAttribute("src", target);
+      await expect(page.getByText("工作台暂时不可用，再选一次模块可重试。")).toBeVisible();
     }
 
     const signedOut = await browser.newContext({ baseURL });
     try {
-      for (const path of [overview, ...paths]) {
+      for (const path of [overview]) {
         const ownerRsc = await page.request.get(path, { headers: { RSC: "1" } });
         expect(ownerRsc.headers()["cache-control"], path).toMatch(/private.*no-store/);
         const requestModes: Record<string, string>[] = [{ RSC: "1" }, { RSC: "1", "Next-Router-Prefetch": "1" }];
@@ -124,7 +126,7 @@ test("NEXUS owner can save a private draft and open each experience", async ({ p
 
     await otherPage.goto("/projects");
     await expect(otherPage.locator(`a[href="${overview}"]`)).toHaveCount(0);
-    for (const path of [overview, ...paths, image]) {
+    for (const path of [overview, ...targets, "/nexus/api/v1/health", image, docs]) {
       expect((await otherPage.request.get(path)).status(), path).toBe(404);
     }
   } finally {

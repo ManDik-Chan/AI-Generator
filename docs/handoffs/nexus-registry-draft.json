@@ -3,9 +3,9 @@
     "schemaVersion": "0.5.0",
     "projectId": "00000000-0000-4000-8000-000000000000",
     "slug": "nexus",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "name": "NEXUS 仓储智能调度",
-    "summary": "一个仓库的四种工程视角：仓储作业工作台、SSM 事务型库存服务、用本机模型规划调拨的智能调度 Agent，以及读取同一份场景数据的原生 OpenGL 数字孪生。",
+    "summary": "在真实仓储系统中运行调拨、SSM 库存事务与统计、本机模型调度和共享 scene/v1 的仓库三维场景。",
     "category": "software",
     "visibility": "PRIVATE",
     "integration": {
@@ -39,7 +39,7 @@
   "presentation": {
     "schemaVersion": "0.5.0",
     "projectId": "00000000-0000-4000-8000-000000000000",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "title": "NEXUS 仓储智能调度",
     "sections": [
       {
@@ -47,35 +47,35 @@
         "kind": "MARKDOWN",
         "title": "项目总览",
         "sourceAssetIds": [],
-        "body": "NEXUS 2.0.0-rc.1（build dae77b9，接口契约 2.0.0）。四个技术体验在 /projects/nexus 下独立打开；每个数字、截图与渲染帧都注明冻结证据出处，浏览器重画的示意图单独标出。"
+        "body": "进入 Projects 中 NEXUS 的运行标签，打开课程工作台。运行时为 NEXUS 2.0.0-rc.1，API 契约 2.0.0。"
       },
       {
         "id": "operations",
         "kind": "MARKDOWN",
-        "title": "01 仓储作业工作台",
+        "title": "仓储作业工作台",
         "sourceAssetIds": [],
-        "body": "浏览器里的仓储作业控制台：商品检索与分页、表单校验、库存与入库、按角色收放的操作，全部读写真实的仓储 API。\n\n88 / 88 Chromium 与 WebKit 端到端用例，9 项宿主集成检查通过。\n\n打开：/projects/nexus/operations"
+        "body": "进入仓储作业模块查询库存、按条件筛选商品并提交调拨计划。审批及模拟器过账沿用 NEXUS 角色。"
       },
       {
         "id": "inventory",
         "kind": "MARKDOWN",
-        "title": "02 事务型库存服务",
+        "title": "事务型库存服务",
         "sourceAssetIds": [],
-        "body": "Spring MVC、Spring 事务、MyBatis 与 MySQL 组成的库存服务：仓库、商品与入库的关系，金额统计，入库确认与冲销，以及断连时的完整回滚。\n\n确认、冲销与断连回滚由隔离数据库上的真实 HTTP 用例逐值断言。\n\n打开：/projects/nexus/inventory"
+        "body": "进入 SSM 库存业务模块管理仓库、商品和入库单，执行确认与冲销，在 Analytics 查看四项统计。"
       },
       {
         "id": "dispatch",
         "kind": "MARKDOWN",
-        "title": "03 智能调度 Agent",
+        "title": "智能调度 Agent",
         "sourceAssetIds": [],
-        "body": "用自然语言描述一次调拨，本机模型决定字段，程序核对库存、容量与 A* 路线，只给出计划，由人确认后才创建任务。\n\n原 60 题 60 / 60，留出 24 题 22 / 24；同模型无工具基线 0 / 60。\n\n打开：/projects/nexus/dispatch"
+        "body": "进入 AI 智能调度模块提交新任务，查看模型及工具轨迹、服务端 A* 路线和人工确认。"
       },
       {
         "id": "digital-twin",
         "kind": "MARKDOWN",
-        "title": "04 仓库数字孪生",
+        "title": "仓库数字孪生",
         "sourceAssetIds": [],
-        "body": "C++ 与 OpenGL 3.3 写成的原生渲染器读取与服务端同一份场景 JSON：场景层次、Phong 光照、纹理、深度、阴影、透明与车辆动画。\n\n8 组单变量对照，12 帧 1080p 原生渲染，帧哈希逐一复现。\n\n打开：/projects/nexus/digital-twin"
+        "body": "进入计算机图形学模块实时操作 Canvas 2D 三维投影。下载当前 scene/v1 JSON 后可用原生 C++ / OpenGL 3.3 工程加载。"
       }
     ]
   },

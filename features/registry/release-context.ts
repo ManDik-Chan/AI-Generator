@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createClient } from "@supabase/supabase-js";
+import { verifyServerUser } from "@/lib/auth/supabase/verify-server-user";
 import { Prisma, type Project } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/database/prisma";
@@ -27,19 +27,15 @@ export function enabled() {
 }
 export async function authenticate(token: string): Promise<Principal> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return fail("UNAVAILABLE", 503);
-  const auth = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(5000) }) },
-  });
   try {
-    const { data, error } = await auth.auth.getUser(token);
-    if (error || !data.user || data.user.is_anonymous) return fail("AUTH_REQUIRED", 401);
+    const user = await verifyServerUser(token);
+    if (!user || user.is_anonymous) return fail("AUTH_REQUIRED", 401);
     // Decoding is allowed only AFTER Auth verified the signature. No JWT role,
     // metadata, owner or caller-provided subject participates in authorization.
     const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
     const verified = parse(z.object({ sub: uuid, session_id: uuid, exp: z.number().int().positive() }), claims);
-    if (verified.sub !== data.user.id) return fail("AUTH_REQUIRED", 401);
-    return { id: data.user.id, session: verified.session_id, exp: verified.exp };
+    if (verified.sub !== user.id) return fail("AUTH_REQUIRED", 401);
+    return { id: user.id, session: verified.session_id, exp: verified.exp };
   } catch { return fail("AUTH_REQUIRED", 401); }
 }
 const roles: Record<Action, string[]> = {

@@ -6,6 +6,7 @@ import { basename, join, relative } from "node:path";
 const root = process.cwd();
 const publicDirs = [join(root, "public"), join(root, ".next/static")];
 const privateAssets = join(root, "features/nexus-showcase/assets");
+const privateDocuments = join(root, "features/nexus-live/evidence");
 
 function files(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -17,13 +18,15 @@ function files(directory) {
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const images = files(privateAssets);
 assert.equal(images.length, 43, "Expected the preserved set of 43 showcase images");
-const privateHashes = new Set(images.map((file) => digest(readFileSync(file))));
+const documents = files(privateDocuments);
+const privateHashes = new Set([...images, ...documents].map((file) => digest(readFileSync(file))));
 const markers = [
   "/showcase/nexus/", "/projects/nexus", "/nexus/api/v1/health", "Nexus.exe", "NEXUS 项目",
   "Warehouse Operations", "SSM Inventory Service", "Intelligent Dispatch Agent", "OpenGL Warehouse Digital Twin",
   "SKU-HIGH-QA", "warehouse-demo", "qwen2-7b-instruct-q4_k_m.gguf", "verify_requested_fields",
   "stockOrCapacity-3", "留出 24 题", "原 60 题", "d38d028", "ffd1d54",
   ...images.map((file) => basename(file)),
+  "/showcase/nexus/docs/", "SSM 库存业务", "NEXUS 实时工作台",
 ];
 const violations = [];
 const buildFiles = publicDirs.flatMap(files);
@@ -48,5 +51,7 @@ for (const file of buildFiles) {
 }
 assert.deepEqual(violations, []);
 const trace = JSON.parse(readFileSync(join(root, ".next/server/app/showcase/nexus/[collection]/[file]/route.js.nft.json"), "utf8"));
-assert.equal(trace.files.filter((file) => file.includes("nexus-showcase/assets") && file.endsWith(".webp")).length, images.length);
-console.log("Verified " + buildFiles.length + " public files and " + images.length + " server-traced private images.");
+const tracedFiles = trace.files.map((file) => file.replaceAll("\\", "/"));
+assert.equal(tracedFiles.filter((file) => file.includes("nexus-showcase/assets") && file.endsWith(".webp")).length, images.length);
+assert.equal(tracedFiles.filter((file) => file.includes("nexus-live/evidence/")).length, documents.length);
+console.log("Verified " + buildFiles.length + " public files, " + images.length + " private images and " + documents.length + " private documents.");

@@ -1,5 +1,7 @@
 # NEXUS as a Project Registry project
 
+This handoff records the retired showcase implementation. [Current project and runtime handoff](nexus-live-integration.md).
+
 Branch `claude/nexus-showcase`, based on `main` at `5f14886`. Production activation requires Owner approval.
 Production was inspected read-only; nothing was written to it.
 
