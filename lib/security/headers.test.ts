@@ -48,13 +48,14 @@ describe("browser response security policy", () => {
 
   it("applies before files/routes for normal, error, API, RSC and static responses", async () => {
     const routes = await nextConfig.headers!();
-    expect(routes.map(route => route.source)).toEqual(["/:path*", "/projects/nexus", "/nexus/:path*"]);
+    expect(routes.map(route => route.source)).toEqual(["/:path*", "/projects/nexus", "/projects/nexus/defense/:course", "/nexus/:path*"]);
     expect(routes[0]?.source).toBe("/:path*");
     expect(routes[0]?.headers).toEqual(buildSecurityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL));
     expect(routes[1]?.headers).toEqual([{
       key: "Content-Security-Policy-Report-Only",
       value: policy(process.env.NEXT_PUBLIC_SUPABASE_URL).replace("frame-src 'none'", "frame-src 'self'"),
     }]);
-    expect(routes[2]?.headers).toEqual([{ key: "X-Frame-Options", value: "SAMEORIGIN" }]);
+    expect(routes[2]?.headers).toEqual(routes[1]?.headers);
+    expect(routes[3]?.headers).toEqual([{ key: "X-Frame-Options", value: "SAMEORIGIN" }]);
   });
 });

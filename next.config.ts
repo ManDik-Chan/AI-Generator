@@ -14,11 +14,13 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   async headers() {
     const headers = buildSecurityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL);
+    const nexusProjectHeaders = headers
+      .filter(({ key }) => key === "Content-Security-Policy-Report-Only")
+      .map(({ key, value }) => ({ key, value: value.replace("frame-src 'none'", "frame-src 'self'") }));
     return [
       { source: "/:path*", headers },
-      { source: "/projects/nexus", headers: headers
-        .filter(({ key }) => key === "Content-Security-Policy-Report-Only")
-        .map(({ key, value }) => ({ key, value: value.replace("frame-src 'none'", "frame-src 'self'") })) },
+      { source: "/projects/nexus", headers: nexusProjectHeaders },
+      { source: "/projects/nexus/defense/:course", headers: nexusProjectHeaders },
       { source: "/nexus/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
     ];
   },

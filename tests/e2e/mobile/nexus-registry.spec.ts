@@ -91,7 +91,14 @@ test("NEXUS owner can save a private draft and open the project workbench", asyn
     await expect(tabs.getByRole("tab")).toHaveCount(8);
     await tabs.getByRole("tab", { name: "文档" }).click();
     await expect(page.getByRole("heading", { name: "四科答辩" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "打开对应源码手册" })).toHaveCount(4);
+    for (const course of ["warehouse", "ssm", "agent", "graphics"]) {
+      const route = `/projects/nexus/defense/${course}`;
+      await expect(page.locator(`a[href="${route}"]`)).toBeVisible();
+      const chapter = await page.request.get(route);
+      expect(chapter.status()).toBe(200);
+      const html = await chapter.text();
+      for (const section of ["现场演示", "技术架构", "算法讲解", "实验对比", "核心源码"]) expect(html).toContain(section);
+    }
     await expect(page.getByRole("link", { name: /四科接口与源码总索引/ })).toBeVisible();
     const guide = await page.request.get(docs);
     expect(guide.status()).toBe(200);

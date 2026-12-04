@@ -1,0 +1,343 @@
+{
+  "source": {
+    "browser": {
+      "file": "web/src/features/products/ProductsView.vue",
+      "first": 61,
+      "source": "  const text = filters.search.trim()\n  searchError.value = text.length > 100 ? '搜索词最多 100 个字符。' : ''\n  if (searchError.value) return\n  void router.push(query({ page: 1, search: text, warehouse: filters.warehouse }))\n}\nfunction clearFilters() {"
+    },
+    "warehouse": {
+      "file": "backend/src/main/java/dev/nexus/service/CatalogService.java",
+      "first": 162,
+      "source": "    public InboundView confirmInbound(String id, String actor, long revision) {\n        Inbound row = requireInbound(catalog.lockInbound(id));\n        if (replayed(row, \"CONFIRMED\", actor, revision)) return inboundView(row);\n        requireRevision(revision, row.revision());\n        requireDraft(row);\n        ProductInfo product = lockProduct(row.productId());\n        var location = stock.lockLocation(row.locationId());\n        if (stock.actualAt(row.locationId()) + row.quantity() > location.capacity()) {\n            throw conflict(\"TARGET_CAPACITY\", \"The location has insufficient free capacity.\");\n        }\n        stock.receive(row.locationId(), row.productId(), row.quantity());\n        catalog.finalizeInbound(id, \"CONFIRMED\", product.plannedUnitPrice(), actor, null);\n        return inbound(id);\n    }"
+    },
+    "guard": {
+      "file": "agent/planner.mjs",
+      "first": 183,
+      "source": "        const inherited = previousPlan && argumentsFor(previousPlan);\n        const actions = ['query_inventory', 'clarify', 'refuse'];\n        const prompt = JSON.stringify({ userRequest: message, previousVerifiedPlan: inherited || null });\n        const decision = await callWithRetry(() => model.decide(actions, prompt, signal), trace, 'model', 'decision', signal);\n        if (!actions.includes(decision?.action)) throw new PlanError('INVALID_MODEL_ACTION');\n        const started = performance.now();\n        let input;\n        try {\n            input = resolveInput(decision, message, inherited, fixed);\n            append(trace, 'check', 'verify_requested_fields', started, { outcome: 'ok', input });\n        } catch (error) {\n            const code = error.code === 'OUT_OF_SCOPE' ? error.code : 'MISSING_DETAILS';\n            append(trace, 'check', 'verify_requested_fields', started, { outcome: 'error', code });\n            if (code === 'MISSING_DETAILS') return { status: 'needs_input', plan: null, code };\n            throw new PlanError(code);"
+    },
+    "graphics": {
+      "file": "graphics/src/Renderer.cpp",
+      "first": 317,
+      "source": "    const auto camera = focus + glm::vec3(std::sin(cameraAngle), elevation, std::cos(cameraAngle)) * cameraRadius * zoom;\n    const auto view = glm::lookAt(camera, focus, glm::vec3(0,1,0));\n    const auto projection = glm::perspective(glm::radians(48.f), static_cast<float>(width)/height,\n        unit*.03f, std::max(radius * 8.f, unit * 30.f));\n    const auto viewProjection = projection * view;"
+    }
+  },
+  "frames": [
+    {
+      "camera": "overview",
+      "experiment": "baseline",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 0,
+      "total": 2073600,
+      "hash": "c29e42d34d65bf9c"
+    },
+    {
+      "camera": "overview",
+      "experiment": "no-depth",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 33698,
+      "total": 2073600,
+      "hash": "335aeea31c0b8785"
+    },
+    {
+      "camera": "overview",
+      "experiment": "no-phong",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 500411,
+      "total": 2073600,
+      "hash": "c6b6902a608ff81f"
+    },
+    {
+      "camera": "overview",
+      "experiment": "no-texture",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 502445,
+      "total": 2073600,
+      "hash": "78708ab08e03cd4d"
+    },
+    {
+      "camera": "overview",
+      "experiment": "no-shadows",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 228169,
+      "total": 2073600,
+      "hash": "832bc3a84d2aaab1"
+    },
+    {
+      "camera": "overview",
+      "experiment": "shifted-light",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 497246,
+      "total": 2073600,
+      "hash": "b95a13cfa0c07181"
+    },
+    {
+      "camera": "route",
+      "experiment": "baseline",
+      "time": "1.40",
+      "size": "1920x1080",
+      "changed": 0,
+      "total": 2073600,
+      "hash": "77284e24c841a722"
+    },
+    {
+      "camera": "route",
+      "experiment": "linear-path",
+      "time": "1.40",
+      "size": "1920x1080",
+      "changed": 3720,
+      "total": 2073600,
+      "hash": "67cb864a53e11cf0"
+    },
+    {
+      "camera": "target",
+      "experiment": "baseline",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 0,
+      "total": 2073600,
+      "hash": "676b7e80b594a3c6"
+    },
+    {
+      "camera": "target",
+      "experiment": "opaque",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 177112,
+      "total": 2073600,
+      "hash": "fdbee88edb0d51ae"
+    },
+    {
+      "camera": "hierarchy",
+      "experiment": "baseline",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 0,
+      "total": 2073600,
+      "hash": "a354a9c6de2dfc40"
+    },
+    {
+      "camera": "hierarchy",
+      "experiment": "exploded",
+      "time": "0.75",
+      "size": "1920x1080",
+      "changed": 169178,
+      "total": 2073600,
+      "hash": "42f83a076cb0739f"
+    }
+  ],
+  "run": {
+    "grid": {
+      "width": 20,
+      "height": 12,
+      "cellSize": 1
+    },
+    "blocked": [
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        14,
+        8
+      ],
+      [
+        16,
+        8
+      ],
+      [
+        15,
+        7
+      ],
+      [
+        15,
+        9
+      ]
+    ],
+    "route": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        5,
+        4
+      ]
+    ],
+    "runId": "fd26a4db-ead7-4982-8dad-c44f788d28fc"
+  },
+  "model": {
+    "commit": "ffd1d541c768180213e99a470d56fb1e6ff77d3d",
+    "name": "qwen2-7b-instruct-q4_k_m.gguf",
+    "statistics": {
+      "original": {
+        "tools": {
+          "passed": 60,
+          "total": 60,
+          "meanMs": 1275,
+          "p95Ms": 1379,
+          "expectedToolFlows": 60,
+          "toolAttempts": 143,
+          "transientRecoveries": 6,
+          "persistentSafeTerminations": 4,
+          "noPlanOnNegativeCases": 34
+        },
+        "fixed": {
+          "passed": 56,
+          "total": 60,
+          "meanMs": 1250,
+          "p95Ms": 1445,
+          "expectedToolFlows": 57,
+          "toolAttempts": 146,
+          "transientRecoveries": 6,
+          "persistentSafeTerminations": 4,
+          "noPlanOnNegativeCases": 32
+        },
+        "noTools": {
+          "passed": 0,
+          "total": 60,
+          "meanMs": 1589,
+          "p95Ms": 5134,
+          "expectedToolFlows": null,
+          "toolAttempts": 0,
+          "transientRecoveries": 0,
+          "persistentSafeTerminations": 0,
+          "noPlanOnNegativeCases": 2
+        }
+      },
+      "holdout": {
+        "tools": {
+          "passed": 22,
+          "total": 24,
+          "meanMs": 1171,
+          "p95Ms": 1316,
+          "expectedToolFlows": 22,
+          "toolAttempts": 48,
+          "transientRecoveries": 2,
+          "persistentSafeTerminations": 2,
+          "noPlanOnNegativeCases": 13
+        },
+        "fixed": {
+          "passed": 20,
+          "total": 24,
+          "meanMs": 1149,
+          "p95Ms": 1317,
+          "expectedToolFlows": 21,
+          "toolAttempts": 52,
+          "transientRecoveries": 2,
+          "persistentSafeTerminations": 2,
+          "noPlanOnNegativeCases": 13
+        },
+        "noTools": {
+          "passed": 1,
+          "total": 24,
+          "meanMs": 2626,
+          "p95Ms": 4880,
+          "expectedToolFlows": null,
+          "toolAttempts": 0,
+          "transientRecoveries": 0,
+          "persistentSafeTerminations": 0,
+          "noPlanOnNegativeCases": 4
+        }
+      }
+    }
+  },
+  "performance": [
+    {
+      "path": "/projects",
+      "version": "before",
+      "ttfbMedianMs": 411,
+      "authUserCalls": 55,
+      "requests": 11
+    },
+    {
+      "path": "/projects",
+      "version": "after",
+      "ttfbMedianMs": 165.5,
+      "authUserCalls": 22,
+      "requests": 11
+    },
+    {
+      "path": "/projects/nexus",
+      "version": "before",
+      "ttfbMedianMs": 328.8,
+      "authUserCalls": 55,
+      "requests": 11
+    },
+    {
+      "path": "/projects/nexus",
+      "version": "after",
+      "ttfbMedianMs": 159.5,
+      "authUserCalls": 22,
+      "requests": 11
+    }
+  ],
+  "warehouse": {
+    "course": "warehouse",
+    "taskId": "TASK-b7f61a04-53ae-4a64-9850-35edcdb9be4c",
+    "state": "COMPLETED",
+    "moves": 6,
+    "sourceBefore": 24,
+    "targetBefore": 5,
+    "sourceAfter": 22,
+    "targetAfter": 7,
+    "restored": true
+  },
+  "ssm": {
+    "course": "SSM",
+    "warehouse": {
+      "currency": "UNIT",
+      "warehouseId": "WH-QA-724940C3",
+      "productCount": 3,
+      "average": "100000.000000",
+      "minimum": "99999.99",
+      "maximum": "100000.01"
+    },
+    "aboveAverage": 1,
+    "aboveOneMillion": 1,
+    "comparisons": [
+      [
+        "100000.010000",
+        "ABOVE"
+      ],
+      [
+        "100000.000000",
+        "EQUAL"
+      ],
+      [
+        "99999.990000",
+        "BELOW"
+      ]
+    ],
+    "confirmedAndReversed": 3
+  }
+}

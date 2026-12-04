@@ -115,6 +115,7 @@ export interface RegistryConsolePanels {
   runs: ReactNode;
   evidence: ReactNode;
   defense?: ReactNode;
+  defenseEntry?: ReactNode;
   integrationLabel: string;
 }
 
@@ -146,6 +147,7 @@ export function ProjectConsole({ project, mode, registry }: { project: PlatformP
               <SpecRow label="更新">{project.updated}</SpecRow>
             </dl>
           </div>
+          {registry?.defenseEntry}
           {registry?.facts}
           {!registry || project.capabilities.length ? <CapabilityList project={project} /> : null}
           {!registry || project.claims.length ? <ClaimsList project={project} /> : null}

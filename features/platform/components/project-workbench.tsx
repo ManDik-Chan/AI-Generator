@@ -60,7 +60,7 @@ export function ProjectWorkbench({ modules, prefix, readyMessage, navigateMessag
 
   return (
     <section aria-label="课程运行" className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={modules.length === 1 ? "" : "grid gap-2 sm:grid-cols-2 xl:grid-cols-4"}>
         {modules.map(({ label, description, path }) => (
           <div className="rounded-card bg-surface p-4" key={path}>
             <Button aria-pressed={active === path} onClick={() => select(path)} size="sm" type="button" variant={active === path ? "default" : "outline"}>

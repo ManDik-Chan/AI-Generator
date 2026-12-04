@@ -26,7 +26,7 @@ const markers = [
   "SKU-HIGH-QA", "warehouse-demo", "qwen2-7b-instruct-q4_k_m.gguf", "verify_requested_fields",
   "stockOrCapacity-3", "留出 24 题", "原 60 题", "d38d028", "ffd1d54",
   ...images.map((file) => basename(file)),
-  "/showcase/nexus/docs/", "SSM 库存业务", "NEXUS 实时工作台", "四科答辩",
+  "/showcase/nexus/docs/", "SSM 库存业务", "NEXUS 实时工作台", "四科答辩", "从自然语言到可核验路线", "从商品检索到仓储调拨", "CatalogService.confirmInbound",
 ];
 const violations = [];
 const buildFiles = publicDirs.flatMap(files);
