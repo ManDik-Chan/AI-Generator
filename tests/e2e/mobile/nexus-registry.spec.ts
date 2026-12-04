@@ -90,6 +90,8 @@ test("NEXUS owner can save a private draft and open the project workbench", asyn
     const tabs = page.getByRole("tablist", { name: "项目控制台" });
     await expect(tabs.getByRole("tab")).toHaveCount(8);
     await tabs.getByRole("tab", { name: "文档" }).click();
+    await expect(page.getByRole("heading", { name: "四科答辩" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "打开对应源码手册" })).toHaveCount(4);
     await expect(page.getByRole("link", { name: /四科接口与源码总索引/ })).toBeVisible();
     const guide = await page.request.get(docs);
     expect(guide.status()).toBe(200);

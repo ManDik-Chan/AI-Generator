@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { NEXUS_PROJECT_SLUG, NexusEvidence, NexusWorkbench, nexusArchitecture, nexusDocs } from "@/features/nexus-live/project";
+import { NEXUS_PROJECT_SLUG, NexusDefense, NexusEvidence, NexusWorkbench, nexusArchitecture, nexusDocs } from "@/features/nexus-live/project";
 import { ProjectConsole } from "@/features/platform/components/project-console";
 import { RegistryProjectFacts, RegistryProjectOverview, registryEditorHref } from "@/features/platform/components/registry-projects";
 import { getMyRegistryProjectBySlug } from "@/features/platform/registry-source";
@@ -45,6 +45,7 @@ export default async function ProjectConsolePage({ params }: { params: Promise<{
         facts: <RegistryProjectFacts project={record} />, editorHref: registryEditorHref(record),
         runs: <NexusWorkbench />,
         evidence: <NexusEvidence />,
+        defense: <NexusDefense />,
         integrationLabel: "NEXUS 实时工作台",
       }} />
     </AppShell>;

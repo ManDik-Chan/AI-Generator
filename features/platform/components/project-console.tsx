@@ -114,6 +114,7 @@ export interface RegistryConsolePanels {
   editorHref: string;
   runs: ReactNode;
   evidence: ReactNode;
+  defense?: ReactNode;
   integrationLabel: string;
 }
 
@@ -156,7 +157,9 @@ export function ProjectConsole({ project, mode, registry }: { project: PlatformP
     { id: "assets", label: "资产", count: registry ? undefined : project.assets.length,
       content: registry ? registry.evidence : <AssetsPanel project={project} /> },
     { id: "architecture", label: "架构", content: <ArchitectureDiagram project={project} /> },
-    { id: "docs", label: "文档", count: project.docs.length, content: <DocsList project={project} /> },
+    { id: "docs", label: "文档", count: project.docs.length, content: (
+      <div className="space-y-10">{registry?.defense}<DocsList project={project} /></div>
+    ) },
     { id: "releases", label: "版本与发布", count: registry ? undefined : project.releases.length,
       content: registry ? <EmptyBlock title="在 Registry 查看版本、审核与发布" action={manage}>当前草稿版本 {project.version}。</EmptyBlock> : <ReleasesTimeline project={project} /> },
     { id: "members", label: "成员", count: registry ? undefined : project.members.length, content: <MembersPanel project={project} managed={Boolean(registry)} /> },
