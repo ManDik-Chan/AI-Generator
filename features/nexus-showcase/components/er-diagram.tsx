@@ -1,3 +1,5 @@
+import "server-only";
+
 import { relations, tables, type Table } from "@/features/nexus-showcase/data/inventory";
 
 const W = 262;

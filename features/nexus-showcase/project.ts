@@ -1,3 +1,5 @@
+import "server-only";
+
 /*
  * The NEXUS project's experiences, shipped with AIG as code and mounted under the Registry
  * project whose immutable slug is `nexus`. Who may open them is decided by the Registry

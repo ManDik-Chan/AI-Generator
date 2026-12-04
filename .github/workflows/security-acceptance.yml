@@ -348,7 +348,9 @@ jobs:
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
 
       - name: Build the application
-        run: pnpm build
+        run: |
+          pnpm build
+          node scripts/verify-nexus-build.mjs
 
       - name: Run ready, isolated authenticated project
         shell: bash

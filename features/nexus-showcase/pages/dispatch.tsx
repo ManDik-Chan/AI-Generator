@@ -1,10 +1,11 @@
+import "server-only";
+
 
 import { BenchmarkChart, BenchmarkCounts } from "@/features/nexus-showcase/components/benchmark-chart";
 import { LiveConsoleProbe } from "@/features/nexus-showcase/components/live-console-probe";
 import { Chapter, EvidenceLegend, EvidenceTag, ModuleHeader, ModulePager, ShowcaseFigure, SourceRef, pageFrame } from "@/features/nexus-showcase/components/parts";
 import { TraceReplay } from "@/features/nexus-showcase/components/trace-replay";
 import { agentBenchmark } from "@/features/nexus-showcase/data/agent-benchmark";
-import { scene } from "@/features/nexus-showcase/data/scene";
 import { moduleBySlug } from "@/features/nexus-showcase/modules";
 
 const { module } = moduleBySlug("dispatch");
@@ -56,7 +57,7 @@ export function NexusDispatch() {
         </Chapter>
 
         <Chapter id="replay" index="02" lead="选一道题，逐步回放冻结跑分里记录的真实工具调用：每一步的名称、输入、结果与耗时都来自原始 trace。回放不调用任何模型或接口。" title="工具调用回放">
-          <TraceReplay cases={agentBenchmark.cases} model={agentBenchmark.model} temperature={parameters.temperature} scene={scene} />
+          <TraceReplay />
         </Chapter>
 
         <Chapter id="pipeline" index="03" lead="模型只做一件事：理解请求并选下一步。字段、库存、容量和路线都由程序和服务端核对，所以模型说错时会被拦下，而不是被执行。" title="一次请求的六步">

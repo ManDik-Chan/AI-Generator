@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   outputFileTracingIncludes: { "/showcase/nexus/\\[collection\\]/\\[file\\]": ["./features/nexus-showcase/assets/**/*"] },
   poweredByHeader: false,
+  productionBrowserSourceMaps: false,
   reactStrictMode: true,
   // Always render <title>, canonical and Open Graph tags inside <head>. Next streams async
   // metadata into <body> for user agents outside its built-in bot list (WeChat, Googlebot,

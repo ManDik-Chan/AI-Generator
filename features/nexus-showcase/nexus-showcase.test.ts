@@ -37,7 +37,7 @@ describe("live console probe", () => {
 
   it("stays on the reserved /nexus/ ingress path and never sends credentials", () => {
     expect(LIVE_CONSOLE_PATH).toBe("/nexus/");
-    const probe = readFileSync(join(ROOT, "features/nexus-showcase/components/live-console-probe.tsx"), "utf8");
+    const probe = readFileSync(join(ROOT, "components/showcase/status-probe.tsx"), "utf8");
     expect(probe).toContain('credentials: "omit"');
     expect(probe).not.toMatch(/Authorization|localStorage|sessionStorage|document\.cookie/);
   });

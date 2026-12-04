@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 import { Segment, SegmentedControl } from "@/components/ui/segmented-control";
-import { EvidenceTag } from "@/features/nexus-showcase/components/parts";
+import type { ReactNode } from "react";
 
 export interface Screen {
   id: string;
@@ -19,7 +19,7 @@ export interface Screen {
 }
 
 /** Recorded console screens, one at a time, with what each one demonstrates. */
-export function ScreenGallery({ screens, label }: { screens: Screen[]; label: string }) {
+export function ScreenGallery({ screens, label, badge }: { screens: Screen[]; label: string; badge: ReactNode }) {
   const [active, setActive] = useState(screens[0].id);
   const screen = screens.find((item) => item.id === active) ?? screens[0];
   return (
@@ -36,7 +36,7 @@ export function ScreenGallery({ screens, label }: { screens: Screen[]; label: st
           <Image unoptimized alt={screen.alt} className="block h-auto w-full" height={screen.height} key={screen.src} sizes="(min-width: 1181px) 70vw, 100vw" src={screen.src} width={screen.width} />
         </div>
         <div className="min-w-0">
-          <EvidenceTag kind="recorded" />
+          {badge}
           <p className="mt-3 text-[1.0625rem] font-medium leading-7 tracking-[-.015em]">{screen.caption}</p>
           <ul className="mt-4 space-y-2.5 text-[.8125rem] leading-5">
             {screen.points.map((point) => <li className="flex gap-2.5" key={point}><span aria-hidden="true" className="mt-[.45rem] size-1.5 shrink-0 rounded-full bg-primary" />{point}</li>)}

@@ -88,6 +88,37 @@ test("NEXUS owner can save a private draft and open each experience", async ({ p
       await link.click();
       await expect(link).toHaveAttribute("aria-current", "page");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      if (href.endsWith("/operations")) {
+        await page.getByRole("tab", { name: "入库", exact: true }).click();
+        await expect(page.getByRole("tabpanel").getByRole("img")).toHaveAttribute("src", /p4-05-inbound/);
+      } else if (href.endsWith("/inventory")) {
+        await page.getByRole("button", { name: "下一步", exact: true }).click();
+        await expect(page.getByText(/quantity: 2/)).toBeVisible();
+      } else if (href.endsWith("/dispatch")) {
+        await page.getByRole("button", { name: "下一步", exact: true }).click();
+        await expect(page.getByText(/1 \/ [0-9]+ 步/)).toBeVisible();
+      } else {
+        await page.getByRole("tab", { name: "仓库全景", exact: true }).click();
+        await expect(page.getByRole("img", { name: /原生渲染帧.*全景/ })).toHaveAttribute("src", /seq-overview-000/);
+        await page.getByRole("tab", { name: /Phong 光照/ }).click();
+        await expect(page.getByText("环境光、漫反射与高光", { exact: false }).first()).toBeVisible();
+      }
+    }
+
+    const signedOut = await browser.newContext({ baseURL });
+    try {
+      for (const path of [overview, ...paths]) {
+        const ownerRsc = await page.request.get(path, { headers: { RSC: "1" } });
+        expect(ownerRsc.headers()["cache-control"], path).toMatch(/private.*no-store/);
+        for (const headers of [{ RSC: "1" }, { RSC: "1", "Next-Router-Prefetch": "1" }]) {
+          for (const request of [otherPage.request, signedOut.request]) {
+            const response = await request.get(path, { headers, maxRedirects: 0 });
+            expect(await response.text(), path).not.toMatch(/NEXUS 仓储智能调度|SKU-HIGH-QA|Nexus\.exe|qwen2-7b-instruct|\/showcase\/nexus\//);
+          }
+        }
+      }
+    } finally {
+      await signedOut.close();
     }
 
     await otherPage.goto("/projects");

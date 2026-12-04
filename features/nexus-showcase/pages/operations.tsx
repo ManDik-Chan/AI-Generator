@@ -1,7 +1,9 @@
+import "server-only";
+
 
 import { Chapter, EvidenceTag, ModuleHeader, ModulePager, ShowcaseFigure, SourceRef, pageFrame } from "@/features/nexus-showcase/components/parts";
 import { LiveConsoleProbe } from "@/features/nexus-showcase/components/live-console-probe";
-import { ScreenGallery, type Screen } from "@/features/nexus-showcase/components/screen-gallery";
+import { ScreenGallery, type Screen } from "@/components/showcase/screen-gallery";
 import { moduleBySlug } from "@/features/nexus-showcase/modules";
 
 const { module } = moduleBySlug("operations");
@@ -81,7 +83,7 @@ export function NexusOperations() {
         </Chapter>
 
         <Chapter id="walkthrough" index="02" lead="以下画面是控制台连接真实仓储服务时截取的，不是设计稿。" title="作业流程">
-          <ScreenGallery label="控制台画面" screens={screens} />
+          <ScreenGallery badge={<EvidenceTag kind="recorded" />} label="控制台画面" screens={screens} />
         </Chapter>
 
         <Chapter id="requests" index="03" lead="每一项都由连接隔离数据库的 HTTP 用例或浏览器用例断言过。" title="前后端通信">

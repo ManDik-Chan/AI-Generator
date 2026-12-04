@@ -1,46 +1,17 @@
-"use client";
+import "server-only";
 
-import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
-import { EvidenceTag } from "@/features/nexus-showcase/components/parts";
-import type { InboundStep } from "@/features/nexus-showcase/data/inventory";
+import { Stepper } from "@/components/showcase/stepper";
+import { inboundSteps } from "@/features/nexus-showcase/data/inventory";
 import { cn } from "@/lib/utils";
+import { EvidenceTag } from "./parts";
 
 const actorLabel = { operator: "操作员", admin: "管理员", system: "测试" } as const;
 const states = ["DRAFT", "CONFIRMED", "REVERSED"] as const;
 
-/** Steps through the asserted inbound lifecycle of SKU-HIGH-QA: request, state, stock and amount. */
-export function InboundStepper({ inboundSteps }: { inboundSteps: InboundStep[] }) {
-  const [index, setIndex] = useState(0);
-  const step = inboundSteps[index];
+const steps = inboundSteps.map((step, index) => {
   const previous = index > 0 ? inboundSteps[index - 1] : null;
   const stockChanged = previous && previous.stock !== step.stock;
-
-  return (
-    <div className="rounded-card bg-surface p-5 min-[821px]:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <EvidenceTag kind="recorded">测试断言</EvidenceTag>
-          <span className="font-code text-[.6875rem] text-muted-foreground">tools/phase2.catalog.e2e.mjs · SKU-HIGH-QA @ LOC-QA · 计划单价 1,000,000.00</span>
-        </div>
-        <div className="flex gap-2">
-          <Button disabled={index === 0} onClick={() => setIndex(index - 1)} size="sm" variant="outline">上一步</Button>
-          <Button disabled={index === inboundSteps.length - 1} onClick={() => setIndex(index + 1)} size="sm">下一步</Button>
-        </div>
-      </div>
-
-      <ol aria-label="入库生命周期" className="mt-6 grid grid-cols-7 gap-1">
-        {inboundSteps.map((item, position) => (
-          <li key={item.id}>
-            <button aria-current={position === index ? "step" : undefined} className="group flex w-full flex-col gap-2 text-left" onClick={() => setIndex(position)} type="button">
-              <span className={cn("block h-1 w-full rounded-full transition-colors duration-500", position <= index ? "bg-foreground" : "bg-surface-muted")} />
-              <span className={cn("hidden text-[.6875rem] leading-4 min-[821px]:block", position === index ? "text-foreground" : "text-muted-foreground")}>{item.title}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-
+  return { id: step.id, title: step.title, content: (
       <div className="mt-8 grid gap-8 min-[1024px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <p className="text-[.75rem] text-muted-foreground">第 {index + 1} 步 · {actorLabel[step.actor]}</p>
@@ -72,6 +43,18 @@ export function InboundStepper({ inboundSteps }: { inboundSteps: InboundStep[] }
           </div>
         </div>
       </div>
-    </div>
+  ) };
+});
+
+export function InboundStepper() {
+  return (
+    <Stepper
+      label="入库生命周期"
+      steps={steps}
+      header={<>
+          <EvidenceTag kind="recorded">测试断言</EvidenceTag>
+          <span className="font-code text-[.6875rem] text-muted-foreground">tools/phase2.catalog.e2e.mjs · SKU-HIGH-QA @ LOC-QA · 计划单价 1,000,000.00</span>
+      </>}
+    />
   );
 }

@@ -1,10 +1,12 @@
+import "server-only";
+
 import Image from "next/image";
 
 import { FrameScrubber } from "@/features/nexus-showcase/components/frame-scrubber";
 import { Chapter, EvidenceTag, ModuleHeader, ModulePager, ShowcaseFigure, SourceRef, pageFrame } from "@/features/nexus-showcase/components/parts";
 import { RenderComparison } from "@/features/nexus-showcase/components/render-comparison";
-import { RouteGrid } from "@/features/nexus-showcase/components/route-grid";
-import { comparisons, formulas, frameRows, nativeRun, sceneTree, sequenceHashes, sequenceTimes } from "@/features/nexus-showcase/data/graphics";
+import { RouteGrid } from "@/components/showcase/route-grid";
+import { formulas, frameRows, nativeRun, sceneTree } from "@/features/nexus-showcase/data/graphics";
 import { scene } from "@/features/nexus-showcase/data/scene";
 import { moduleBySlug } from "@/features/nexus-showcase/modules";
 import { cn } from "@/lib/utils";
@@ -91,11 +93,11 @@ export function NexusDigitalTwin() {
         </Chapter>
 
         <Chapter id="animation" index="03" lead="AGV 按名义 1.35 格 / 秒沿服务端离散路线移动，转角用同一可通行格内的二次 Bézier 圆角，到终点后循环。下面是固定时间点的原生帧。" title="车辆动画">
-          <FrameScrubber sequenceHashes={sequenceHashes} sequenceTimes={sequenceTimes} />
+          <FrameScrubber />
         </Chapter>
 
         <Chapter id="comparisons" index="04" lead="每一组固定相机、场景、时间与分辨率，只切换一个变量，并逐像素比较两帧。拖动分界线看两帧的差别。" title="受控渲染对照">
-          <RenderComparison comparisons={comparisons} frameRows={frameRows} nativeRun={nativeRun} />
+          <RenderComparison />
           <div className="mt-10 overflow-x-auto rounded-card bg-surface">
             <table className="w-full min-w-[44rem] text-left text-[.8125rem] tabular-nums">
               <thead>

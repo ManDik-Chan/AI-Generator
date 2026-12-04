@@ -1,3 +1,5 @@
+import "server-only";
+
 import { MANIFEST_SCHEMA_VERSION } from "@/features/platform/manifest";
 import { agentBenchmark } from "@/features/nexus-showcase/data/agent-benchmark";
 import { release } from "@/features/nexus-showcase/data/provenance";

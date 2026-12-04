@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "public": false,
   "git": {
     "deploymentEnabled": {
       "codex/p1-a-final-evidence-20261028": false,

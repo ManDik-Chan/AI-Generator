@@ -1,3 +1,5 @@
+import "server-only";
+
 /* The NEXUS project: one overview and four independently accessible technical experiences. */
 
 /** The project overview of the Registry project `nexus`; the four experiences live under it. */

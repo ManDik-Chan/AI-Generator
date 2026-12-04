@@ -1,3 +1,5 @@
+import "server-only";
+
 /*
  * Where every figure on the NEXUS showcase comes from. NEXUS lives in its own repository
  * (local checkout "Finaltest", branch claude/nexus-phase5b). Nothing here is fetched at

@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { SHOWCASE_BASE, showcaseModules } from "@/features/nexus-showcase/modules";
 import { cn } from "@/lib/utils";
 
-const items = [{ href: SHOWCASE_BASE, index: "00", label: "总览" }, ...showcaseModules.map((module) => ({ href: module.href, index: module.index, label: module.name }))];
 
-/** The NEXUS sub-navigation, shared by the landing page and all four experiences. */
-export function ShowcaseNav() {
+export function ShowcaseNav({ title, label, baseHref, items }: {
+  title: string;
+  label: string;
+  baseHref: string;
+  items: { href: string; index: string; label: string }[];
+}) {
   const pathname = usePathname();
   return (
-    <nav aria-label="NEXUS 项目" className="border-b border-border/10">
+    <nav aria-label={label} className="border-b border-border/10">
       <div className="premium-scrollbar mx-auto flex max-w-[100rem] items-center gap-1 overflow-x-auto px-4 py-2 min-[521px]:px-6 min-[1024px]:px-[clamp(1.5rem,3vw,3rem)]">
-        <Link className="mr-3 shrink-0 font-code text-[.75rem] font-semibold tracking-[.08em]" href={SHOWCASE_BASE} prefetch={false}>NEXUS</Link>
+        <Link className="mr-3 shrink-0 font-code text-[.75rem] font-semibold tracking-[.08em]" href={baseHref} prefetch={false}>{title}</Link>
         {items.map((item) => {
           const active = pathname === item.href;
           return (

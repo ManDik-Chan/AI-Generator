@@ -1,3 +1,5 @@
+import "server-only";
+
 import { agentBenchmark } from "@/features/nexus-showcase/data/agent-benchmark";
 import { cn } from "@/lib/utils";
 

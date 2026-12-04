@@ -112,3 +112,13 @@ EXPERIMENT_VERIFIED, because the evidence images ship with the app rather than a
 ## Verification
 
 Use the commit and check conclusions shown on the pull request for release approval. The NEXUS browser case qualifies two disposable accounts, creates the project and saves the draft through Registry HTTP commands, verifies exactly one Owner membership and navigates all four modules. It also checks signed-out and qualified non-member isolation. The existing migration, database integration and browser gates remain required.
+
+## Private release candidate
+
+The public client build uses data-independent controls from `components/showcase`. The NEXUS pages, captions, module links, experiment annotations, replay projections and image mappings are server-only. Client controls receive the display fields they need from the authorized Registry page. The original 43 WebP captures use the existing authenticated image route.
+
+Run `pnpm build` followed by `node scripts/verify-nexus-build.mjs`. The gate scans `public` and `.next/static` for private showcase markers, private image digests and production source maps, and checks server output tracing for the original images. The authenticated browser workflow additionally exercises the four modules and tests unauthorized RSC and prefetch responses. Use disposable Supabase for security verification.
+
+Stage only in the existing Vercel project. Confirm Deployment Protection applies to the generated candidate URL and that its test credentials and database are isolated before uploading. The deployment config keeps source and build logs private with `public: false`; do not override it with a public upload. For the preview candidate, deploy the reviewed local source with the authenticated CLI and no production flag. Leave production domains and aliases on the current deployment. On the candidate, check authorized and unauthorized HTML, RSC, prefetch, images, source maps, client scripts and cache headers. Directly verify the public client artifacts as well: Preview authentication can mask a public-bundle regression.
+
+If Owner later authorizes a production candidate, verify automatic assignment of custom production domains is disabled and stage the exact reviewed source with `vercel deploy --prod --skip-domain`. Before promotion, verify the production artifact has the same privacy properties with production-target configuration. Use the recorded existing deployment ID as the rollback target. Production flags and Owner data changes require separate authorization.

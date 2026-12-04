@@ -1,3 +1,5 @@
+import "server-only";
+
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -7,7 +9,7 @@ import { evidenceKinds, type EvidenceKind } from "@/features/nexus-showcase/data
 import { moduleBySlug, SHOWCASE_BASE, type ShowcaseModule } from "@/features/nexus-showcase/modules";
 import { cn } from "@/lib/utils";
 
-/* Server-safe building blocks of the NEXUS showcase. */
+/* Server-rendered building blocks of the showcase. */
 
 export const pageFrame = "mx-auto max-w-[100rem] px-4 min-[521px]:px-6 min-[1024px]:px-[clamp(1.5rem,3vw,3rem)]";
 
