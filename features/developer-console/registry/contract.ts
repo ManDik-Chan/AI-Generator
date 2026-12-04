@@ -86,6 +86,11 @@ export interface Page<T> { items: T[]; nextCursor: string | null }
 export const DRAFT_ETAG = /^"draft:[0-9a-f-]{36}:[1-9][0-9]*"$/;
 export const RELEASE_ETAG = /^"release:[0-9a-f-]{36}:[1-9][0-9]*"$/;
 
+/** The strong JSON token supplies If-Match. HTTP intermediaries can weaken the response header. */
+export function matchesDraftEtagHeader(header: string | null, revisionTag: string) {
+  return header === null || header === revisionTag || header === `W/${revisionTag}`;
+}
+
 type EtagKind = "draft" | "release" | null;
 /** `{result, etag?, replayed:false}`. Only Draft, Review and Release-head reads carry an ETag. */
 export function envelopeSchema<T extends z.ZodType>(result: T, etag: EtagKind) {

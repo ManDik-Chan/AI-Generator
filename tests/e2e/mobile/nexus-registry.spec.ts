@@ -110,7 +110,8 @@ test("NEXUS owner can save a private draft and open each experience", async ({ p
       for (const path of [overview, ...paths]) {
         const ownerRsc = await page.request.get(path, { headers: { RSC: "1" } });
         expect(ownerRsc.headers()["cache-control"], path).toMatch(/private.*no-store/);
-        for (const headers of [{ RSC: "1" }, { RSC: "1", "Next-Router-Prefetch": "1" }]) {
+        const requestModes: Record<string, string>[] = [{ RSC: "1" }, { RSC: "1", "Next-Router-Prefetch": "1" }];
+        for (const headers of requestModes) {
           for (const request of [otherPage.request, signedOut.request]) {
             const response = await request.get(path, { headers, maxRedirects: 0 });
             expect(await response.text(), path).not.toMatch(/NEXUS 仓储智能调度|SKU-HIGH-QA|Nexus\.exe|qwen2-7b-instruct|\/showcase\/nexus\//);

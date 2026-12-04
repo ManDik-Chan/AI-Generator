@@ -87,8 +87,10 @@ describe("Registry read client response boundary", () => {
     for (const answer of cases) expect(await setup({ [p]: answer }).client.project(PROJECT)).toEqual({ ok: false, error: { code: "CONTRACT_MISMATCH", status: 200 } });
     const head = ok({ id: DRAFT, projectId: PROJECT, revision: 3, state: "DRAFT", contentHash: null }, draftEtag());
     expect((await setup({ [`${p}/draft/head`]: head }).client.draftHead(PROJECT)).ok).toBe(true);
-    const disagreeing = { ...head, headers: { ETag: draftEtag(4) } };
-    expect(await setup({ [`${p}/draft/head`]: disagreeing }).client.draftHead(PROJECT)).toEqual({ ok: false, error: { code: "CONTRACT_MISMATCH", status: 200 } });
+    for (const ETag of [draftEtag(4), `W/${draftEtag(4)}`]) {
+      const disagreeing = { ...head, headers: { ETag } };
+      expect(await setup({ [`${p}/draft/head`]: disagreeing }).client.draftHead(PROJECT)).toEqual({ ok: false, error: { code: "CONTRACT_MISMATCH", status: 200 } });
+    }
   });
 
   it("rejects well-formed responses that belong to another project or object", async () => {
