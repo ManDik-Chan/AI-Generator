@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ProjectWorkbench, type WorkbenchModule } from "@/features/platform/components/project-workbench";
 import type { PlatformProject, ProjectDoc } from "@/features/platform/types";
 
-export const NEXUS_PROJECT_SLUG = "nexus";
+import { nexusUpstream } from "./connection";
 const evidenceRoot = "/showcase/nexus";
 
 const modules: WorkbenchModule[] = [
@@ -40,6 +40,12 @@ export const nexusArchitecture: PlatformProject["architecture"] = [
 ];
 
 export function NexusWorkbench() {
+  if (!nexusUpstream()) {
+    return <div className="space-y-3">
+      <p>实时调拨、入库事务、模型推理和原生 OpenGL 请在答辩台式机执行。网页提供已记录的证据及可操作的仓库场景。</p>
+      <NexusDefenseEntry />
+    </div>;
+  }
   return <ProjectWorkbench modules={modules} prefix="/nexus" readyMessage="nexus:aig:ready" navigateMessage="aig:nexus:navigate" />;
 }
 
@@ -77,7 +83,7 @@ export function NexusEvidence() {
   return (
     <section className="space-y-4">
       <SectionHead>原生 OpenGL 实验资源</SectionHead>
-      <p className="text-caption">冻结实验记录对应 C++ / OpenGL 3.3 工程。工作台的交互场景从当前仓储 API 读取 scene/v1 数据。</p>
+      <p className="text-caption">冻结实验记录对应 C++ / OpenGL 3.3 工程。四科答辩中的网页场景使用已保存的 scene/v1 数据。</p>
       <ul className="flex flex-wrap gap-2">
         {figures.map(([path, label]) => (
           <li key={path}><Button asChild size="sm" variant="outline"><a href={`${evidenceRoot}/${path}`} rel="noreferrer" target="_blank">

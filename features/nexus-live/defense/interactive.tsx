@@ -36,7 +36,7 @@ export function AlgorithmSteps({ steps, values }: { steps: DefenseStep[]; values
         </div>
         <dl className="space-y-2 text-sm">
           <div><dt className="text-muted-foreground">执行位置</dt><dd className="break-words font-code">{step.operation}</dd></div>
-          <div><dt className="text-muted-foreground">当前结果</dt><dd>{step.result}</dd></div>
+          <div><dt className="text-muted-foreground">步骤说明</dt><dd>{step.result}</dd></div>
         </dl>
       </div>
       {values ? (
@@ -65,19 +65,28 @@ export function AlgorithmSteps({ steps, values }: { steps: DefenseStep[]; values
 
 type Cell = readonly number[];
 
-export function RouteIllustration({ columns, rows, obstacles, path }: {
+export function RouteIllustration({ request, columns, rows, obstacles, path }: {
+  request: string;
   columns: number;
   rows: number;
   obstacles: Cell[];
   path: Cell[];
 }) {
   const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const gridId = useId();
   const [x, y] = path[step];
   const [gx, gy] = path[path.length - 1];
   const distance = Math.abs(gx - x) + Math.abs(gy - y);
+  if (!playing) {
+    return <div className="space-y-3 rounded-card border border-border/20 bg-surface p-4">
+      <p>已记录的中文请求：{request}</p>
+      <Button onClick={() => setPlaying(true)} type="button" variant="outline">回放已记录的路线</Button>
+    </div>;
+  }
   return (
     <figure className="rounded-card border border-border/20 bg-surface p-4 sm:p-6">
+      <p className="mb-3 text-sm">台式机本机模型和服务端 A* 的既有运行记录。网页回放仅读取此记录。</p>
       <svg aria-label="真实规划路线、起终点和障碍格" className="block max-h-80 w-full overflow-visible rounded-card bg-background" role="img" viewBox={`0 0 ${columns} ${rows}`}>
         <defs><pattern height="1" id={gridId} patternUnits="userSpaceOnUse" width="1">
           <path className="text-muted-foreground/30" d="M 1 0 H 0 V 1" fill="none" stroke="currentColor" strokeWidth="0.035" />

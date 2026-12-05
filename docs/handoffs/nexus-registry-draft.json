@@ -5,7 +5,7 @@
     "slug": "nexus",
     "version": "2.0.0",
     "name": "NEXUS 仓储智能调度",
-    "summary": "在真实仓储系统中运行调拨、SSM 库存事务与统计、本机模型调度和共享 scene/v1 的仓库三维场景。",
+    "summary": "四科答辩提供库存流程、调度路线、Canvas 仓库场景和实验对照。实时仓储操作、本机模型及原生 OpenGL 在答辩台式机运行。",
     "category": "software",
     "visibility": "PRIVATE",
     "integration": {
@@ -47,35 +47,35 @@
         "kind": "MARKDOWN",
         "title": "项目总览",
         "sourceAssetIds": [],
-        "body": "进入 Projects 中 NEXUS 的运行标签，打开课程工作台。运行时为 NEXUS 2.0.0-rc.1，API 契约 2.0.0。"
+        "body": "进入 Projects 中 NEXUS 的「四科答辩」，选择课程。台式机运行时为 NEXUS 2.0.0-rc.1，API 契约 2.0.0。"
       },
       {
         "id": "operations",
         "kind": "MARKDOWN",
         "title": "仓储作业工作台",
         "sourceAssetIds": [],
-        "body": "进入仓储作业模块查询库存、按条件筛选商品并提交调拨计划。审批及模拟器过账沿用 NEXUS 角色。"
+        "body": "网页逐步查看已记录的库存及预留变化。台式机使用 NEXUS 操作员、管理员和模拟器运行实时调拨。"
       },
       {
         "id": "inventory",
         "kind": "MARKDOWN",
         "title": "事务型库存服务",
         "sourceAssetIds": [],
-        "body": "进入 SSM 库存业务模块管理仓库、商品和入库单，执行确认与冲销，在 Analytics 查看四项统计。"
+        "body": "网页查看入库事务各步骤及已记录的四项统计。台式机执行确认、冲销和实时统计刷新。"
       },
       {
         "id": "dispatch",
         "kind": "MARKDOWN",
         "title": "智能调度 Agent",
         "sourceAssetIds": [],
-        "body": "进入 AI 智能调度模块提交新任务，查看模型及工具轨迹、服务端 A* 路线和人工确认。"
+        "body": "网页回放已记录的中文请求及服务端 A* 路线。新请求和工具追踪在答辩台式机运行。"
       },
       {
         "id": "digital-twin",
         "kind": "MARKDOWN",
         "title": "仓库数字孪生",
         "sourceAssetIds": [],
-        "body": "进入计算机图形学模块实时操作 Canvas 2D 三维投影。下载当前 scene/v1 JSON 后可用原生 C++ / OpenGL 3.3 工程加载。"
+        "body": "网页操作已保存的 scene/v1 场景的 Canvas 2D 投影。下载场景后，可在答辩台式机用原生 C++ / OpenGL 3.3 工程加载。"
       }
     ]
   },

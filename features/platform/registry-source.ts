@@ -6,6 +6,13 @@ import { RegistryProtocolError } from "@/features/registry/protocol";
 import { listRegistryProjectCards, readRegistryProjectBySlug } from "@/features/registry/read";
 import { createSupabaseServerClient } from "@/lib/auth/supabase/server";
 
+export const NEXUS_PROJECT_SLUG = "nexus";
+
+function canShowNexus(project: { slug: string; visibility: string; roles: readonly string[] }) {
+  return project.slug !== NEXUS_PROJECT_SLUG
+    || (project.visibility === "PRIVATE" && project.roles.includes("OWNER"));
+}
+
 type RegistryCard = NonNullable<Awaited<ReturnType<typeof listRegistryProjectCards>>["items"][number]>;
 
 function describe({ content, ...card }: RegistryCard) {
@@ -47,7 +54,7 @@ export const listMyRegistryProjects = cache(async (): Promise<RegistryProjects> 
     let after: string | null = null;
     do {
       const page = await listRegistryProjectCards({ accessToken: token, limit: 50, after: after ?? undefined });
-      projects.push(...page.items.map(describe));
+      projects.push(...page.items.filter(canShowNexus).map(describe));
       after = page.nextCursor;
     } while (after);
     return { status: "ok", projects };
@@ -63,7 +70,7 @@ export const getMyRegistryProjectBySlug = cache(async (slug: string): Promise<
     const token = await accessToken();
     if (!token) return { status: "SIGNED_OUT" };
     const card = await readRegistryProjectBySlug(token, slug, true);
-    return { status: "ok", project: card ? describe(card) : undefined };
+    return { status: "ok", project: card && canShowNexus(card) ? describe(card) : undefined };
   } catch (error) {
     return { status: reason(error) };
   }
@@ -73,7 +80,8 @@ export const getMyRegistryProjectBySlug = cache(async (slug: string): Promise<
 export async function canReadPrivateProject(slug: string) {
   try {
     const token = await accessToken();
-    return !!token && (await readRegistryProjectBySlug(token, slug, false))?.visibility === "PRIVATE";
+    const project = token ? await readRegistryProjectBySlug(token, slug, false) : undefined;
+    return !!project && project.visibility === "PRIVATE" && canShowNexus(project);
   } catch {
     return false;
   }

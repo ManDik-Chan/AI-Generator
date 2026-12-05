@@ -24,7 +24,7 @@ const markers = [
   "/showcase/nexus/", "/projects/nexus", "/nexus/api/v1/health", "Nexus.exe", "NEXUS 项目",
   "Warehouse Operations", "SSM Inventory Service", "Intelligent Dispatch Agent", "OpenGL Warehouse Digital Twin",
   "SKU-HIGH-QA", "warehouse-demo", "qwen2-7b-instruct-q4_k_m.gguf", "verify_requested_fields",
-  "stockOrCapacity-3", "留出 24 题", "原 60 题", "d38d028", "ffd1d54",
+  "stockOrCapacity-3", "留出 24 题", "原 60 题", "d38d028", "ffd1d54", "TASK-b7f61a04", "fd26a4db",
   ...images.map((file) => basename(file)),
   "/showcase/nexus/docs/", "SSM 库存业务", "NEXUS 实时工作台", "四科答辩", "从自然语言到可核验路线", "从商品检索到仓储调拨", "CatalogService.confirmInbound",
 ];
@@ -38,7 +38,7 @@ for (const file of buildFiles) {
     violations.push(name + " exposes a production source map");
   }
   if (privateHashes.has(digest(bytes))) {
-    violations.push(name + " contains a private image");
+    violations.push(name + " contains a private asset");
   }
   if (!/\.(?:js|css|json|html|map|txt|svg|xml)$/.test(name)) continue;
   const text = bytes.toString("utf8")

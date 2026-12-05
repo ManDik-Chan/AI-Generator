@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { NEXUS_PROJECT_SLUG, NexusDefense, NexusDefenseEntry, NexusEvidence, NexusWorkbench, nexusArchitecture, nexusDocs } from "@/features/nexus-live/project";
+import { nexusUpstream } from "@/features/nexus-live/connection";
+import { NexusDefense, NexusDefenseEntry, NexusEvidence, NexusWorkbench, nexusArchitecture, nexusDocs } from "@/features/nexus-live/project";
 import { ProjectConsole } from "@/features/platform/components/project-console";
 import { RegistryProjectFacts, RegistryProjectOverview, registryEditorHref } from "@/features/platform/components/registry-projects";
-import { getMyRegistryProjectBySlug } from "@/features/platform/registry-source";
+import { getMyRegistryProjectBySlug, NEXUS_PROJECT_SLUG } from "@/features/platform/registry-source";
 import { getMyProject } from "@/features/platform/source";
 import type { PlatformProject } from "@/features/platform/types";
 import { requireUser } from "@/lib/auth/session";
@@ -47,7 +48,7 @@ export default async function ProjectConsolePage({ params }: { params: Promise<{
         evidence: <NexusEvidence />,
         defense: <NexusDefense />,
         defenseEntry: <NexusDefenseEntry />,
-        integrationLabel: "NEXUS 实时工作台",
+        integrationLabel: nexusUpstream() ? "NEXUS 实时工作台" : "答辩演示",
       }} />
     </AppShell>;
   }

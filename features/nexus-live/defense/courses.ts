@@ -18,6 +18,7 @@ type Course = {
   stageValues?: StageValues;
   charts: Comparison[];
   demo: string[];
+  online: string;
   module: WorkbenchModule;
   source: { file: string; first: number; source: string };
   discussion: string[];
@@ -70,7 +71,7 @@ const inboundStages: StageValues = [0, 1, 0, 0].map(value => [
 export const courses: Course[] = [
   {
     slug: "warehouse", href: "/projects/nexus/defense/warehouse", subject: "B/S 项目实训", title: "从商品检索到仓储调拨",
-    intro: "沿一笔实训调拨检查页面路由、角色权限和库存生命周期，再复测类似操作。",
+    intro: "沿一笔实训调拨检查页面路由、角色权限和库存生命周期。",
     focus: ["服务端分页与 URL 状态", "审批预留与过账", "页面响应"],
     architecture: [
       { title: "用户浏览器", technology: "Vue Router", responsibility: "同步仓库、搜索和页码到 URL" },
@@ -94,6 +95,7 @@ export const courses: Course[] = [
         label: x.path + (x.version === "before" ? " 优化前" : " 优化后"), value: x.ttfbMedianMs,
       })) },
     ],
+    online: "在「算法讲解」逐步查看已记录的库存及预留变化。「实验对比」保留反向恢复记录。实时审批、过账和恢复在答辩台式机运行。",
     demo: ["登录后进入「商品」，筛选 SKU-001，切换仓库或每页条数并核对 URL。", "进入「调拨规划」，提交 A-01 到 B-02 的新调拨。管理员审批后，在「任务」查看预留和状态。", "刷新同一任务，核对当前库存与路线；现场环境需要模拟器完成已经审批的任务才能看到过账。"],
     module: { label: "打开实时仓储工作台", description: "登录后可查询商品与库存，创建调拨并跟踪任务。", path: "/overview" },
     source: proof.source.browser, manualHref: "/showcase/nexus/docs/warehouse.md",
@@ -127,6 +129,7 @@ export const courses: Course[] = [
         { label: "高于 100 万的仓库", value: ssm.aboveOneMillion }, { label: "确认且冲销成功的入库单", value: ssm.confirmedAndReversed },
       ] },
     ],
+    online: "在「算法讲解」切换确认、冲销和统计步骤，在「实验对比」查看已记录的统计。入库写入及统计刷新在答辩台式机运行。",
     demo: ["使用有写权限的 NEXUS 账号，在「仓库」和「商品」新建并修改实验记录。", "打开「入库单」创建草稿，确认前后核对相同库位库存；冲销该单，复核恢复值。", "打开「统计分析」，依次检查四项查询、筛选条件和阈值分类。"],
     module: { label: "打开实时 SSM 工作台", description: "可以维护仓库、商品和入库单，并查看四项统计。", path: "/stock-records" },
     source: proof.source.warehouse, manualHref: "/showcase/nexus/docs/ssm.md",
@@ -134,7 +137,7 @@ export const courses: Course[] = [
   },
   {
     slug: "agent", href: "/projects/nexus/defense/agent", subject: "人工智能应用", title: "从自然语言到可核验路线",
-    intro: "跟踪本机模型、工具链及路线验证。提交一条新请求，查看这次运行自己的工具轨迹。",
+    intro: "跟踪本机模型、工具链及路线验证，逐格查看一条已记录的规划路线。",
     focus: ["本机 Qwen2-7B 推理", "工具调用与人工确认", "四邻域 A*"],
     architecture: [
       { title: "操作员工作台", technology: "Vue / NEXUS 会话", responsibility: "提交请求、轮询并展示工具轨迹" },
@@ -152,6 +155,7 @@ export const courses: Course[] = [
       { title: "原始题集（通过数 / 60）", caption: "同一 GGUF 模型下比较工具流程，原始题集含故障重试和负例。", max: 60, rows: datasetRows(model.statistics.original) },
       { title: "留出题集（通过数 / 24）", caption: "保留未通过题目，优化工具流程在留出集通过 22 题。", max: 24, rows: datasetRows(model.statistics.holdout) },
     ],
+    online: "可在「算法讲解」回放一条已记录的中文请求和 A* 路线。新请求的本机模型推理、工具调用与规划对账在答辩台式机运行。回放不会写入库存。",
     demo: ["以操作员登录后提交「从 A-01 调拨 2 件 SKU-001 到 B-02。」或现场改动数量。", "等待返回，展开本次运行的推理与工具时间线，逐项核对库存、场景、A* 和最短路径验证。", "继续追问修改数量并检查新旧计划关联。仅在确需创建任务时点击确认。"],
     module: { label: "打开实时 Agent 工作台", description: "需要操作员账号，现场会发起新的本机模型推理。", path: "/agent" },
     source: proof.source.guard, manualHref: "/showcase/nexus/docs/agent.md",
@@ -176,6 +180,7 @@ export const courses: Course[] = [
     charts: [{ title: "单变量改变的像素数", caption: "同一相机、时间和 1920 × 1080 分辨率的实验帧相对各自基准帧的变化像素。", max: proof.frames[0].total, rows: framePairs.map(pair => ({
       label: pair.label, value: pair.changed, note: (100 * pair.changed / pair.total).toFixed(2) + "%",
     })) }],
+    online: "加载保存的仓库场景后，可操作 Canvas 视角、查看库位和已记录的路线，并下载场景。实时仓库数据和原生 OpenGL 在答辩台式机运行。",
     demo: ["打开「仓库模拟」，在实时 Canvas 2D 三维投影里拖动旋转、缩放并选择一个库位。", "加载当前调拨任务，检查路线并下载场景 JSON。", "在 Windows 上运行 Nexus.exe --scene nexus-scene.json。核对两端的网格坐标和任务路径，用原生快捷键切换相机及实验。"],
     module: { label: "打开实时仓库场景", description: "可直接操作 Canvas 2D 三维投影，并从本次场景导出原生程序输入。", path: "/simulation" },
     source: proof.source.graphics, manualHref: "/showcase/nexus/docs/graphics.md",

@@ -32,7 +32,7 @@ export function nexusUpstream() {
     const origin = new URL(configured);
     if (origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) return null;
     if (origin.protocol === "https:") return origin;
-    if (origin.protocol === "http:" && ["127.0.0.1", "[::1]", "localhost"].includes(origin.hostname)) return origin;
+    if (!process.env.VERCEL && origin.protocol === "http:" && ["127.0.0.1", "[::1]", "localhost"].includes(origin.hostname)) return origin;
   } catch {
     // Invalid or missing operator configuration makes the workbench unavailable.
   }

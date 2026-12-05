@@ -1,3 +1,5 @@
+import "server-only";
+
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
@@ -5,11 +7,13 @@ import { SectionHead } from "@/components/platform/primitives";
 import { Button } from "@/components/ui/button";
 import { ProjectWorkbench } from "@/features/platform/components/project-workbench";
 import { capturedRoute, courses, framePairs, type Comparison } from "./courses";
+import { nexusUpstream } from "../connection";
+import { CapturedScene } from "./scene";
 import { CameraProjection } from "./projection";
 import { AlgorithmSteps, FrameComparison, RouteIllustration } from "./interactive";
 
 const chapters = [
-  ["demo", "现场演示"], ["architecture", "技术架构"], ["algorithm", "算法讲解"], ["experiment", "实验对比"], ["implementation", "核心源码"],
+  ["demo", "操作与证据"], ["architecture", "技术架构"], ["algorithm", "算法讲解"], ["experiment", "实验对比"], ["implementation", "核心源码"],
 ];
 
 function Chart({ chart }: { chart: Comparison }) {
@@ -43,6 +47,7 @@ function Chart({ chart }: { chart: Comparison }) {
 }
 
 export function DefensePage({ course }: { course: (typeof courses)[number] }) {
+  const live = nexusUpstream() !== null;
   return (
     <main className="mx-auto max-w-7xl space-y-12 px-4 pb-16 pt-5 sm:space-y-16 sm:px-8 sm:pt-8">
       <header className="space-y-5 border-b border-border/25 pb-6">
@@ -61,11 +66,14 @@ export function DefensePage({ course }: { course: (typeof courses)[number] }) {
       </header>
 
       <section aria-labelledby="demo" className="space-y-4">
-        <SectionHead id="demo">现场演示</SectionHead>
+        <SectionHead id="demo">操作与证据</SectionHead>
+        {!live ? <p>{course.online}</p> : null}
+        {course.slug === "graphics" ? <CapturedScene source="/showcase/nexus/docs/scene.json" /> : null}
+        <h3 className="font-medium">{live ? "实时工作台" : "答辩台式机操作"}</h3>
         <ol className="list-decimal space-y-2 rounded-card border border-border/20 bg-surface py-4 pl-9 pr-5 text-sm leading-6">
           {course.demo.map(step => <li key={step}>{step}</li>)}
         </ol>
-        <ProjectWorkbench modules={[course.module]} prefix="/nexus" readyMessage="nexus:aig:ready" navigateMessage="aig:nexus:navigate" />
+        {live ? <ProjectWorkbench modules={[course.module]} prefix="/nexus" readyMessage="nexus:aig:ready" navigateMessage="aig:nexus:navigate" /> : null}
       </section>
 
       <section aria-labelledby="architecture" className="space-y-4">
@@ -86,10 +94,11 @@ export function DefensePage({ course }: { course: (typeof courses)[number] }) {
 
       <section aria-labelledby="algorithm" className="space-y-4">
         <SectionHead id="algorithm">算法讲解</SectionHead>
+        <p className="text-sm text-muted-foreground">下方步骤用于回放和讲解。图表与对照帧为已经保存的实验结果。</p>
         <AlgorithmSteps steps={course.steps} values={course.stageValues} />
         {course.slug === "graphics" ? <CameraProjection /> : null}
         {course.slug === "agent" ? (
-          <RouteIllustration columns={capturedRoute.grid.width} obstacles={capturedRoute.blocked} path={capturedRoute.route} rows={capturedRoute.grid.height} />
+          <RouteIllustration request="从 A-01 调拨 2 件 SKU-001 到 B-02。" columns={capturedRoute.grid.width} obstacles={capturedRoute.blocked} path={capturedRoute.route} rows={capturedRoute.grid.height} />
         ) : null}
       </section>
 
