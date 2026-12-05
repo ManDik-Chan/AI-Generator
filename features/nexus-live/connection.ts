@@ -78,9 +78,10 @@ export async function forwardNexus(request: Request, target: NonNullable<ReturnT
     }
   }
   try {
+    const agentTimeout = process.env.VERCEL ? 285_000 : 330_000;
     const upstream = await fetch(url, {
       method: request.method, headers, body, cache: "no-store", redirect: "manual",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(target.path.startsWith("api/v1/agent/") ? 330_000 : 15_000)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(target.path.startsWith("api/v1/agent/") ? agentTimeout : 15_000)]),
     });
     if (upstream.status >= 300 && upstream.status < 400) {
       await upstream.body?.cancel();

@@ -2,7 +2,7 @@ import { forwardNexus, nexusConnectionError, nexusHeaders, nexusTarget, nexusUps
 import { canReadPrivateProject } from "@/features/platform/registry-source";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 360;
+export const maxDuration = 300;
 
 async function handle(request: Request, { params }: { params: Promise<{ resource: string[] }> }) {
   const target = nexusTarget((await params).resource, request.method);
