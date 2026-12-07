@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { nexusUpstream } from "@/features/nexus-live/connection";
+import { nexusGatewayConfigured } from "@/features/nexus-live/connection";
 import { NexusDefense, NexusDefenseEntry, NexusEvidence, NexusWorkbench, nexusArchitecture, nexusDocs } from "@/features/nexus-live/project";
 import { ProjectConsole } from "@/features/platform/components/project-console";
 import { RegistryProjectFacts, RegistryProjectOverview, registryEditorHref } from "@/features/platform/components/registry-projects";
@@ -48,7 +48,7 @@ export default async function ProjectConsolePage({ params }: { params: Promise<{
         evidence: <NexusEvidence />,
         defense: <NexusDefense />,
         defenseEntry: <NexusDefenseEntry />,
-        integrationLabel: nexusUpstream() ? "NEXUS 实时工作台" : "答辩演示",
+        integrationLabel: nexusGatewayConfigured() ? "NEXUS 实时工作台（服务端网关）" : "NEXUS 本机直连工作台",
       }} />
     </AppShell>;
   }

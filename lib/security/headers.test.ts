@@ -51,11 +51,17 @@ describe("browser response security policy", () => {
     expect(routes.map(route => route.source)).toEqual(["/:path*", "/projects/nexus", "/projects/nexus/defense/:course", "/nexus/:path*"]);
     expect(routes[0]?.source).toBe("/:path*");
     expect(routes[0]?.headers).toEqual(buildSecurityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL));
+    const local = policy(process.env.NEXT_PUBLIC_SUPABASE_URL)
+      .replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:18080 http://localhost:18080");
     expect(routes[1]?.headers).toEqual([{
       key: "Content-Security-Policy-Report-Only",
-      value: policy(process.env.NEXT_PUBLIC_SUPABASE_URL).replace("frame-src 'none'", "frame-src 'self'"),
+      value: local.replace("frame-src 'none'", "frame-src 'self'"),
     }]);
     expect(routes[2]?.headers).toEqual(routes[1]?.headers);
-    expect(routes[3]?.headers).toEqual([{ key: "X-Frame-Options", value: "SAMEORIGIN" }]);
+    expect(routes[3]?.headers).toEqual([
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Content-Security-Policy-Report-Only", value: local },
+    ]);
+    expect(routes[0]?.headers.find(({ key }) => key === "Content-Security-Policy-Report-Only")?.value).not.toContain("18080");
   });
 });

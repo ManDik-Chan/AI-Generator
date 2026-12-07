@@ -7,7 +7,8 @@ import { SectionHead } from "@/components/platform/primitives";
 import { Button } from "@/components/ui/button";
 import { ProjectWorkbench } from "@/features/platform/components/project-workbench";
 import { capturedRoute, courses, framePairs, type Comparison } from "./courses";
-import { nexusUpstream } from "../connection";
+import { nexusGatewayConfigured } from "../connection";
+import { NexusLocalStatus } from "../local-status";
 import { CapturedScene } from "./scene";
 import { CameraProjection } from "./projection";
 import { AlgorithmSteps, FrameComparison, RouteIllustration } from "./interactive";
@@ -47,7 +48,7 @@ function Chart({ chart }: { chart: Comparison }) {
 }
 
 export function DefensePage({ course }: { course: (typeof courses)[number] }) {
-  const live = nexusUpstream() !== null;
+  const direct = !nexusGatewayConfigured();
   return (
     <main className="mx-auto max-w-7xl space-y-12 px-4 pb-16 pt-5 sm:space-y-16 sm:px-8 sm:pt-8">
       <header className="space-y-5 border-b border-border/25 pb-6">
@@ -67,13 +68,13 @@ export function DefensePage({ course }: { course: (typeof courses)[number] }) {
 
       <section aria-labelledby="demo" className="space-y-4">
         <SectionHead id="demo">操作与证据</SectionHead>
-        {!live ? <p>{course.online}</p> : null}
+        {direct ? <NexusLocalStatus offline={course.online} /> : null}
         {course.slug === "graphics" ? <CapturedScene source="/showcase/nexus/docs/scene.json" /> : null}
-        <h3 className="font-medium">{live ? "实时工作台" : "答辩台式机操作"}</h3>
+        <h3 className="font-medium">{direct ? "本机直连工作台" : "实时工作台"}</h3>
         <ol className="list-decimal space-y-2 rounded-card border border-border/20 bg-surface py-4 pl-9 pr-5 text-sm leading-6">
           {course.demo.map(step => <li key={step}>{step}</li>)}
         </ol>
-        {live ? <ProjectWorkbench modules={[course.module]} prefix="/nexus" readyMessage="nexus:aig:ready" navigateMessage="aig:nexus:navigate" /> : null}
+        <ProjectWorkbench modules={[course.module]} prefix="/nexus" readyMessage="nexus:aig:ready" navigateMessage="aig:nexus:navigate" />
       </section>
 
       <section aria-labelledby="architecture" className="space-y-4">

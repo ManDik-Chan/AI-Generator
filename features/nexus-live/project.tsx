@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { ProjectWorkbench, type WorkbenchModule } from "@/features/platform/components/project-workbench";
 import type { PlatformProject, ProjectDoc } from "@/features/platform/types";
 
-import { nexusUpstream } from "./connection";
+import { nexusGatewayConfigured } from "./connection";
+import { NexusLocalStatus } from "./local-status";
 const evidenceRoot = "/showcase/nexus";
 
 const modules: WorkbenchModule[] = [
@@ -33,20 +34,17 @@ export const nexusDocs: ProjectDoc[] = manuals.map(([file, title, summary]) => (
 }));
 
 export const nexusArchitecture: PlatformProject["architecture"] = [
-  { name: "项目与运行", items: ["AIG Registry 检查登录、资格与项目成员", "AIG 项目内打开 Vue 工作台"] },
+  { name: "项目与运行", items: ["AIG Registry 检查登录、资格与项目成员", "AIG 托管 Vue 控制台，浏览器直连本机 NEXUS"] },
   { name: "库存服务", items: ["Spring MVC → Spring 事务 → MyBatis → MySQL", "操作员与管理员通过各自 NEXUS 会话执行业务"] },
   { name: "模型与路线", items: ["NEXUS WAR 转发到主机上的 Agent", "本地模型、库存及场景工具、服务端 A*"] },
   { name: "场景与渲染", items: ["两端使用同一 scene/v1 契约", "Vue 使用 Canvas 2D 三维投影，原生使用 C++ / OpenGL 3.3"] },
 ];
 
 export function NexusWorkbench() {
-  if (!nexusUpstream()) {
-    return <div className="space-y-3">
-      <p>实时调拨、入库事务、模型推理和原生 OpenGL 请在答辩台式机执行。网页提供已记录的证据及可操作的仓库场景。</p>
-      <NexusDefenseEntry />
-    </div>;
-  }
-  return <ProjectWorkbench modules={modules} prefix="/nexus" readyMessage="nexus:aig:ready" navigateMessage="aig:nexus:navigate" />;
+  return <div className="space-y-3">
+    {nexusGatewayConfigured() ? null : <NexusLocalStatus offline="四科答辩仍可查看已记录的证据及可操作的仓库场景。" />}
+    <ProjectWorkbench modules={modules} prefix="/nexus" readyMessage="nexus:aig:ready" navigateMessage="aig:nexus:navigate" />
+  </div>;
 }
 
 export function NexusDefenseEntry() {

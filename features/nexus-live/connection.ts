@@ -3,6 +3,8 @@ import "server-only";
 import { readBoundedText } from "@/features/demos/runtime/http";
 import { matchesRegistryOrigin } from "@/features/registry/http-origin";
 
+import { nexusLocalConnectSources } from "./local";
+
 const consolePages = /^(?:overview|tasks(?:\/[\w.-]+)?|inventory|warehouses|products|stock-records|agent|simulation|statistics|evidence)$/;
 const asset = /^assets\/[\w.-]+\.(?:js|css|woff2?|svg|png|ico)$/;
 const apiMethods: Partial<Record<string, RegExp>> = {
@@ -13,17 +15,28 @@ const apiMethods: Partial<Record<string, RegExp>> = {
 };
 const requestHeaders = ["accept", "accept-language", "authorization", "content-type", "if-match", "idempotency-key", "x-request-id"];
 const responseHeaders = ["content-type", "content-disposition", "etag", "retry-after", "www-authenticate", "x-request-id", "allow"];
-const policy = [
+const consolePolicy = (connect: string) => [
   "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data: blob:", "font-src 'self'",
-  "connect-src 'self'", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'",
+  `connect-src ${connect}`, "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'",
   "form-action 'none'", "frame-src 'none'", "frame-ancestors 'self'",
 ].join("; ");
 
-export const nexusHeaders = {
-  "Cache-Control": "private, no-store", Vary: "Cookie",
-  "Content-Security-Policy": policy, "X-Content-Type-Options": "nosniff",
+const baseHeaders = {
+  "Cache-Control": "private, no-store", Vary: "Cookie", "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "no-referrer",
 };
+
+/** Gateway mode: the console and its API share the AIG origin. */
+export const nexusHeaders = { ...baseHeaders, "Content-Security-Policy": consolePolicy("'self'") };
+/** Direct mode: the hosted console may additionally reach only the fixed local NEXUS backend. */
+export const nexusDirectHeaders = {
+  ...baseHeaders, "Content-Security-Policy": consolePolicy(["'self'", ...nexusLocalConnectSources].join(" ")),
+};
+
+/** The optional server gateway is used only when an operator configured an upstream; otherwise local direct mode. */
+export function nexusGatewayConfigured() {
+  return Boolean(process.env.NEXUS_UPSTREAM_ORIGIN?.trim());
+}
 
 export function nexusUpstream() {
   const configured = process.env.NEXUS_UPSTREAM_ORIGIN;

@@ -129,9 +129,23 @@ test("NEXUS owner can save a private draft and open the project workbench", asyn
     expect(guide.status()).toBe(200);
     expect(guide.headers()["cache-control"]).toContain("no-store");
     await tabs.getByRole("tab", { name: "运行" }).click();
-    await expect(page.getByText(/请在答辩台式机执行/)).toBeVisible();
-    await expect(page.locator("iframe")).toHaveCount(0);
-    for (const target of targets) expect((await page.request.get(target)).status()).toBe(503);
+    // Without NEXUS_UPSTREAM_ORIGIN the project runs in local direct mode; CI has no NEXUS on port 18080.
+    await expect(page.getByRole("alert").getByText(/无法连接本机 NEXUS/)).toBeVisible();
+    await expect(page.getByRole("alert").getByText(/Start-NEXUS\.cmd/)).toBeVisible();
+    const consoleCsp = "connect-src 'self' http://127.0.0.1:18080 http://localhost:18080;";
+    let consoleScript = "";
+    for (const target of targets) {
+      const response = await page.request.get(target);
+      expect(response.status(), target).toBe(200);
+      expect(response.headers()["content-type"]).toContain("text/html");
+      expect(response.headers()["cache-control"]).toContain("no-store");
+      expect(response.headers()["content-security-policy"]).toContain(consoleCsp);
+      consoleScript = /src="(\/nexus\/assets\/index-[\w-]+\.js)"/.exec(await response.text())?.[1] ?? "";
+    }
+    const script = await page.request.get(consoleScript);
+    expect(script.status()).toBe(200);
+    expect(script.headers()["content-type"]).toContain("text/javascript");
+    expect((await page.request.get("/nexus/api/v1/health")).status()).toBe(404);
 
     const signedOut = await browser.newContext({ baseURL });
     try {

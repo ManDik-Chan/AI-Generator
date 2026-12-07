@@ -7,3 +7,6 @@ legacy/streamlit/** -text
 *.jpg binary
 *.pyc binary
 *.woff2 binary
+
+# Vendored NEXUS console build: bytes must match the SHA-256 manifest.
+features/nexus-live/console/files/** -text
