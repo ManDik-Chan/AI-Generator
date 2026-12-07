@@ -3,11 +3,11 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/database/prisma";
 import { createSupabaseServerClient } from "@/lib/auth/supabase/server";
-import { getValidatedUser } from "@/lib/auth/supabase/validated-user";
+import { getValidatedServerUser } from "@/lib/auth/supabase/validated-user";
 
 async function readCurrentUser() {
   const supabase = await createSupabaseServerClient();
-  return getValidatedUser(supabase);
+  return getValidatedServerUser(supabase);
 }
 
 export const getCurrentUser = cache(readCurrentUser);

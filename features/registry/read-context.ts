@@ -17,14 +17,21 @@ export function enabledRead() {
 }
 
 export async function authorizeProject(ctx: ReadContext, projectId: string) {
+  const [project] = await authorizeProjects(ctx, [projectId]);
+  return project ?? fail("NOT_FOUND", 404);
+}
+
+export async function authorizeProjects(ctx: ReadContext, ids: string[]) {
+  if (!ids.length) return [];
   const projects = await ctx.tx.$queryRaw<{ id: string; slug: string; visibility: "PRIVATE" | "PUBLIC" | "UNLISTED";
-    currentReleaseId: string | null; revision: number }[]>`SELECT id,slug,visibility,current_release_id AS "currentReleaseId",revision
-    FROM public.projects WHERE id=${projectId}::uuid AND archived_at IS NULL FOR SHARE`;
-  const memberships = await ctx.tx.$queryRaw<{ roles: ("OWNER" | "EDITOR" | "REVIEWER" | "PUBLISHER" | "VIEWER")[] }[]>`
-    SELECT roles FROM public.project_memberships WHERE project_id=${projectId}::uuid AND subject_id=${ctx.actor.id}::uuid AND active FOR SHARE`;
-  if (projects.length !== 1 || memberships.length !== 1 || !memberships[0].roles.length) fail("NOT_FOUND", 404);
-  ctx.projects.add(projectId);
-  return { ...projects[0], roles: memberships[0].roles };
+    currentReleaseId: string | null; revision: number; roles: ("OWNER" | "EDITOR" | "REVIEWER" | "PUBLISHER" | "VIEWER")[] }[]>`
+    SELECT p.id,p.slug,p.visibility,p.current_release_id AS "currentReleaseId",p.revision,m.roles
+    FROM public.projects p JOIN public.project_memberships m ON m.project_id=p.id
+    WHERE p.id=ANY(${ids}::uuid[]) AND p.archived_at IS NULL AND m.subject_id=${ctx.actor.id}::uuid
+      AND m.active AND cardinality(m.roles)>0 ORDER BY p.id FOR SHARE OF p,m`;
+  if (projects.length !== ids.length) fail("NOT_FOUND", 404);
+  for (const project of projects) ctx.projects.add(project.id);
+  return projects;
 }
 
 /** Privileged ORM reads stay inside this authorization transaction; no caller subject is accepted. */

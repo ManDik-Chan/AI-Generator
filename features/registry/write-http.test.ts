@@ -38,6 +38,16 @@ it.each([
   expect(create).not.toHaveBeenCalled();
 });
 
+it("uses the configured site origin when the server receives an internal URL", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.example/");
+  create.mockResolvedValue({ result: { id: projectId, slug: "example" }, replayed: false });
+  const handler = createRegistryWriteHandler();
+  const headers = { origin: "https://site.example", "sec-fetch-site": "same-origin" };
+  expect((await handler(request(undefined, headers), ["projects"])).status).toBe(201);
+  expect((await handler(request(undefined, { ...headers, "sec-fetch-site": "cross-site" }), ["projects"])).status).toBe(403);
+  expect(create).toHaveBeenCalledTimes(1);
+});
+
 it("requires a draft precondition and the existing draft service gate", async () => {
   const handler = createRegistryWriteHandler();
   const path = ["projects", projectId, "draft"];

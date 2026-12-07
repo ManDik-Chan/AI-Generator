@@ -13,7 +13,7 @@
 import type { z } from "zod";
 
 import {
-  READ_ERROR_STATUS, draftHeadReadSchema, draftReadSchema, envelopeSchema, errorBodySchema, isUuid, schemas, versionReadSchema,
+  READ_ERROR_STATUS, draftHeadReadSchema, draftReadSchema, envelopeSchema, errorBodySchema, isUuid, matchesDraftEtagHeader, schemas, versionReadSchema,
   type DraftHeadRead, type DraftRead, type Page, type ProjectReadDTO, type ProjectSummaryDTO, type Qualifications, type ReadError,
   type ReleaseHeadRead, type ReleaseRecordDTO, type ReleaseRequestDTO, type ReviewDTO, type VersionRead,
 } from "@/features/developer-console/registry/contract";
@@ -154,7 +154,10 @@ export function createRegistryReadClient({ fetch: send, getAccessToken, basePath
     const { result } = parsed.data as { result: T };
     const etag = "etag" in parsed.data ? (parsed.data.etag as string) : null;
     const header = response.headers.get("etag");
-    if (etag !== null && header !== null && header !== etag) return mismatch(200);
+    if (etag !== null) {
+      const agrees = spec.etag === "draft" ? matchesDraftEtagHeader(header, etag) : header === null || header === etag;
+      if (!agrees) return mismatch(200);
+    }
     if (spec.bound && !spec.bound(result)) return mismatch(200);
     return { ok: true, data: result, etag };
   }

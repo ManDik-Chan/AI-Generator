@@ -5,11 +5,13 @@ import type { ShellMode } from "@/components/layout/navigation";
 import { DemoNotice, PageIntro, SectionHead, StatusPill, ToneBadge, delay } from "@/components/platform/primitives";
 import { Button } from "@/components/ui/button";
 import { ProjectsBrowser } from "@/features/platform/components/projects-browser";
+import { RegistryProjectsSection } from "@/features/platform/components/registry-projects";
+import type { RegistryProjects } from "@/features/platform/registry-source";
 import { runStatusMeta, visibilityMeta } from "@/features/platform/labels";
 import type { WorkspaceRun } from "@/features/platform/source";
 import type { PlatformProject, Visibility } from "@/features/platform/types";
 
-export function ProjectsIndex({ projects, runs, mode }: { projects: PlatformProject[]; runs: WorkspaceRun[]; mode: ShellMode }) {
+export function ProjectsIndex({ projects, runs, mode, registry }: { projects: PlatformProject[]; runs: WorkspaceRun[]; mode: ShellMode; registry?: RegistryProjects }) {
   const base = mode === "demo" ? "/platform/projects" : "/projects";
   const developer = mode === "demo" ? "/platform/developer" : "/developer";
   return (
@@ -26,7 +28,10 @@ export function ProjectsIndex({ projects, runs, mode }: { projects: PlatformProj
         meta={<StatusPill status="dev" />}
         title={["你的项目，", "从草稿到发布。"]}
       />
-      <DemoNotice className="mb-10">Project Registry 尚未部署：以下是示例项目，筛选、运行与设置都可以操作，但不会保存。</DemoNotice>
+      {registry ? <RegistryProjectsSection registry={registry} /> : null}
+
+      {registry ? <SectionHead id="sample-projects" meta={<span className="text-caption">示例 · 不会保存</span>}>示例项目</SectionHead> : null}
+      <DemoNotice className="mb-10">{registry ? "以下是示例项目，用来演示平台的筛选、运行与设置；对它们的操作不会保存，也不属于你的 Registry 项目。" : "Project Registry 尚未部署：以下是示例项目，筛选、运行与设置都可以操作，但不会保存。"}</DemoNotice>
 
       <ProjectsBrowser base={base} projects={projects} />
 

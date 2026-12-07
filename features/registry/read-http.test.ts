@@ -84,6 +84,15 @@ describe("internal read HTTP boundary", () => {
     expect(reads.listRegistryProjects).not.toHaveBeenCalled();
   });
 
+  it("uses the configured site origin when the server receives an internal URL", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.example/");
+    const handler = createRegistryReadHandler();
+    const headers = { origin: "https://site.example", "sec-fetch-site": "same-origin" };
+    expect((await handler(request("projects", { headers }), ["projects"])).status).toBe(200);
+    expect((await handler(request("projects", { headers: { ...headers, "sec-fetch-site": "cross-site" } }), ["projects"])).status).toBe(403);
+    expect(reads.listRegistryProjects).toHaveBeenCalledTimes(1);
+  });
+
   it.each<Record<string, string>>([
     { origin: "https://other.example" }, { origin: "null" }, { "sec-fetch-site": "cross-site" }, { "sec-fetch-site": "same-site" },
   ])("rejects a foreign browser origin before reading data", async extra => {
@@ -113,6 +122,15 @@ describe("internal read HTTP boundary", () => {
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ code: "INVALID_INPUT" });
     expect(allMocks().every(mock => mock.mock.calls.length === 0)).toBe(true);
+  });
+
+  it("uses the configured site origin when the server receives an internal URL", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.example/");
+    const handler = createRegistryReadHandler();
+    const headers = { origin: "https://site.example", "sec-fetch-site": "same-origin" };
+    expect((await handler(request("projects", { headers }), ["projects"])).status).toBe(200);
+    expect((await handler(request("projects", { headers: { ...headers, "sec-fetch-site": "cross-site" } }), ["projects"])).status).toBe(403);
+    expect(reads.listRegistryProjects).toHaveBeenCalledTimes(1);
   });
 
   it.each<Record<string, string>>([{ "content-length": "1" }, { "transfer-encoding": "chunked" }])("refuses GET body framing", async extra => {

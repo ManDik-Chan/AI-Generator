@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "sceneId": "warehouse-demo",
+  "grid": {
+    "width": 20,
+    "height": 12,
+    "cellSize": 1
+  },
+  "blocked": [
+    [
+      3,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      14,
+      8
+    ],
+    [
+      16,
+      8
+    ],
+    [
+      15,
+      7
+    ],
+    [
+      15,
+      9
+    ]
+  ],
+  "locations": [
+    {
+      "id": "A-01",
+      "accessCell": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "B-02",
+      "accessCell": [
+        5,
+        4
+      ]
+    },
+    {
+      "id": "C-03",
+      "accessCell": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "D-04",
+      "accessCell": [
+        15,
+        8
+      ]
+    }
+  ],
+  "robots": [
+    {
+      "id": "AGV-01",
+      "cell": [
+        2,
+        3
+      ]
+    }
+  ],
+  "task": {
+    "id": "TASK-357ccc78-2580-4f38-810d-e247e6c00f61",
+    "robotId": "AGV-01",
+    "productId": "SKU-001",
+    "quantity": 2,
+    "algorithm": "A_STAR",
+    "status": "COMPLETED",
+    "start": [
+      2,
+      3
+    ],
+    "goal": [
+      5,
+      4
+    ],
+    "path": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        5,
+        4
+      ]
+    ]
+  }
+}

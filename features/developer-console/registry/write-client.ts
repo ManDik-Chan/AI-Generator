@@ -16,7 +16,7 @@ import {
   IDEMPOTENCY_KEY_PATTERN, MAX_WRITE_BYTES, SLUG_PATTERN, WRITE_ERROR_STATUS, createProjectResponseSchema, editDraftResponseSchema, samePayload,
   writeErrorBodySchema, type CreatedProject, type DraftWriteResult, type WriteError, type WriteOutcome,
 } from "@/features/developer-console/registry/write-contract";
-import { DRAFT_ETAG, isUuid } from "@/features/developer-console/registry/contract";
+import { DRAFT_ETAG, isUuid, matchesDraftEtagHeader } from "@/features/developer-console/registry/contract";
 import { REGISTRY_READ_BASE } from "@/features/developer-console/registry/client";
 
 const TIMEOUT_MS = 20_000;
@@ -157,9 +157,9 @@ export function createRegistryWriteClient({ fetch: send, getAccessToken, basePat
         const { result, etag, replayed } = parsed.data;
         const header = response.headers.get("etag");
         const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-        // The draft must be this project's, the ETag header must agree, and the stored payload must be
+        // The draft must be this project's, the transport ETag must agree, and the stored payload must be
         // exactly what was sent (a replay binds the same canonical request, so this holds for it too).
-        if ((header !== null && header !== etag) || !same(result.projectId, attempt.projectId) || !samePayload(result.payload, sent)) return null;
+        if (!matchesDraftEtagHeader(header, etag) || !same(result.projectId, attempt.projectId) || !samePayload(result.payload, sent)) return null;
         return { data: result, etag, replayed };
       });
     },

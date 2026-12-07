@@ -326,6 +326,11 @@ jobs:
             printf 'PLAYWRIGHT_AUTH_STATE=%s/playwright-auth-${{ matrix.project }}.json\n' "$RUNNER_TEMP"
             printf 'PLAYWRIGHT_OUTPUT_DIR=test-results/${{ matrix.project }}\n'
             printf 'PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report/${{ matrix.project }}\n'
+            printf 'REGISTRY_INTERNAL_ACCESS_ENABLED=true\n'
+            printf 'REGISTRY_INTERNAL_READ_ENABLED=true\n'
+            printf 'REGISTRY_INTERNAL_READ_HTTP_ENABLED=true\n'
+            printf 'REGISTRY_INTERNAL_WRITE_HTTP_ENABLED=true\n'
+            printf 'REGISTRY_DRAFT_REVIEW_ENABLED=true\n'
             printf 'E2E_PROJECT=${{ matrix.project }}\n'
             printf 'E2E_SENSITIVE_VALUES_FILE=%s/e2e-sensitive-${{ matrix.project }}.txt\n' "$RUNNER_TEMP"
             printf 'AI_BASE_URL=http://127.0.0.1:4319/v1\n'
@@ -343,7 +348,9 @@ jobs:
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
 
       - name: Build the application
-        run: pnpm build
+        run: |
+          pnpm build
+          node scripts/verify-nexus-build.mjs
 
       - name: Run ready, isolated authenticated project
         shell: bash

@@ -143,9 +143,18 @@ function precondition(value: string | undefined) {
   if (!match || !uuid.safeParse(match[1]).success || !Number.isSafeInteger(Number(match[2])) || Number(match[2]) > 2147483647) return fail("INVALID_INPUT", 422);
   return { id: match[1], revision: Number(match[2]) };
 }
-function payload(draft: ProjectDraft, project: Project): DraftPayload {
+function payload(draft: ProjectDraft, project: Pick<Project, "id" | "slug">): DraftPayload {
   try { return validateDraftPayload({ manifest: draft.manifest, presentation: draft.presentation, documentation: draft.documentation }, { projectId: project.id, slug: project.slug }); }
   catch { return fail("DRAFT_UNINITIALIZED"); }
+}
+export function describeRegistryDraft(draft: ProjectDraft, project: Pick<Project, "id" | "slug">) {
+  try {
+    const content = payload(draft, project);
+    return { content, contentHash: hashSnapshot(content) };
+  } catch (error) {
+    if (!(error instanceof RegistryProtocolError) || error.code !== "DRAFT_UNINITIALIZED") throw error;
+    return { content: null, contentHash: null };
+  }
 }
 function draftDTO(draft: ProjectDraft, project: Project): DraftDTO {
   return draftDTOSchema.parse({ id: draft.id, projectId: draft.projectId, revision: draft.revision, state: draft.state, payload: payload(draft, project) });
@@ -164,12 +173,7 @@ export const readRegistryDraftTransaction = read;
 export async function getRegistryDraftHead(input: ReadInput) {
   return read(input, async ctx => {
     const d = await activeDraft(ctx);
-    let contentHash: string | null;
-    try { contentHash = hashSnapshot(payload(d, ctx.project)); }
-    catch (error) {
-      if (!(error instanceof RegistryProtocolError) || error.code !== "DRAFT_UNINITIALIZED") throw error;
-      contentHash = null;
-    }
+    const { contentHash } = describeRegistryDraft(d, ctx.project);
     return { result: { id: d.id, projectId: d.projectId, revision: d.revision, state: d.state, contentHash }, etag: draftETag(d) };
   });
 }

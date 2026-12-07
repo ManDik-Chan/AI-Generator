@@ -1,0 +1,83 @@
+{
+  "manifest": {
+    "schemaVersion": "0.5.0",
+    "projectId": "00000000-0000-4000-8000-000000000000",
+    "slug": "nexus",
+    "version": "2.0.0",
+    "name": "NEXUS 仓储智能调度",
+    "summary": "四科答辩提供库存流程、调度路线、Canvas 仓库场景和实验对照。实时仓储操作、本机模型及原生 OpenGL 在答辩台式机运行。",
+    "category": "software",
+    "visibility": "PRIVATE",
+    "integration": {
+      "mode": "SHOWCASE"
+    },
+    "capabilities": [
+      "presentation.read"
+    ],
+    "researchClaims": [
+      {
+        "topic": "库存一致性",
+        "status": "SOURCE_IMPLEMENTED",
+        "evidenceAssetIds": [],
+        "description": "入库确认、冲销与调拨完成在单个 Spring 事务内完成；断连与注入故障时完整回滚（Phase 4 冻结证据 backend-regression.txt）。"
+      },
+      {
+        "topic": "调度 Agent 基准",
+        "status": "DOCUMENTED",
+        "evidenceAssetIds": [],
+        "modelVersion": "qwen2-7b-instruct-q4_k_m.gguf",
+        "description": "原 60 题自主 Agent 60/60、固定工作流 56/60、无工具 0/60；留出 24 题 22/24（agent-benchmark.json，提交 ffd1d54）。"
+      },
+      {
+        "topic": "原生渲染复现",
+        "status": "DOCUMENTED",
+        "evidenceAssetIds": [],
+        "description": "冻结的 Nexus.exe 重新渲染 12 帧 1080p 画面，帧哈希与 frame-differences.csv 逐一一致。"
+      }
+    ]
+  },
+  "presentation": {
+    "schemaVersion": "0.5.0",
+    "projectId": "00000000-0000-4000-8000-000000000000",
+    "version": "2.0.0",
+    "title": "NEXUS 仓储智能调度",
+    "sections": [
+      {
+        "id": "overview",
+        "kind": "MARKDOWN",
+        "title": "项目总览",
+        "sourceAssetIds": [],
+        "body": "进入 Projects 中 NEXUS 的「四科答辩」，选择课程。台式机运行时为 NEXUS 2.0.0-rc.1，API 契约 2.0.0。"
+      },
+      {
+        "id": "operations",
+        "kind": "MARKDOWN",
+        "title": "仓储作业工作台",
+        "sourceAssetIds": [],
+        "body": "网页逐步查看已记录的库存及预留变化。台式机使用 NEXUS 操作员、管理员和模拟器运行实时调拨。"
+      },
+      {
+        "id": "inventory",
+        "kind": "MARKDOWN",
+        "title": "事务型库存服务",
+        "sourceAssetIds": [],
+        "body": "网页查看入库事务各步骤及已记录的四项统计。台式机执行确认、冲销和实时统计刷新。"
+      },
+      {
+        "id": "dispatch",
+        "kind": "MARKDOWN",
+        "title": "智能调度 Agent",
+        "sourceAssetIds": [],
+        "body": "网页回放已记录的中文请求及服务端 A* 路线。新请求和工具追踪在答辩台式机运行。"
+      },
+      {
+        "id": "digital-twin",
+        "kind": "MARKDOWN",
+        "title": "仓库数字孪生",
+        "sourceAssetIds": [],
+        "body": "网页操作已保存的 scene/v1 场景的 Canvas 2D 投影。下载场景后，可在答辩台式机用原生 C++ / OpenGL 3.3 工程加载。"
+      }
+    ]
+  },
+  "documentation": []
+}

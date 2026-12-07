@@ -18,12 +18,18 @@ import { registryWriteErrorStatuses } from "@/features/registry/write-contracts"
 import { editAccess } from "@/features/developer-console/registry/write-view";
 import { DRAFT, PROJECT, SLUG, TOKEN, fakeRegistry, validPayload } from "@/tests/fixtures/registry-console-write";
 
-function setup(initial: Parameters<typeof fakeRegistry>[0] = {}, clock = { now: 1_000_000 }) {
+function setup(initial: Parameters<typeof fakeRegistry>[0] = {}, clock = { now: 1_000_000 }, weakHeader = false) {
   const server = fakeRegistry(initial);
   const now = () => clock.now;
   const getAccessToken = async () => TOKEN;
-  const read = createRegistryReadClient({ fetch: server.fetch, getAccessToken, now });
-  const write = createRegistryWriteClient({ fetch: server.fetch, getAccessToken, now });
+  const fetch: typeof server.fetch = async (url, init) => {
+    const response = await server.fetch(url, init);
+    const etag = response.headers.get("etag");
+    if (weakHeader && etag) response.headers.set("etag", `W/${etag}`);
+    return response;
+  };
+  const read = createRegistryReadClient({ fetch, getAccessToken, now });
+  const write = createRegistryWriteClient({ fetch, getAccessToken, now });
   let saved = 0;
   const editor = createDraftEditorStore(read, write, PROJECT, { now, onSaved: () => { saved += 1; } });
   return { server, read, write, editor, clock, saved: () => saved };
@@ -53,7 +59,7 @@ describe("write client framing", () => {
     expect(await write.createProject({ key: "create_1", body: JSON.stringify({ slug: "abc-project" }) })).toEqual({ kind: "rejected", error: { code: "AUTH_REQUIRED", status: 0 } });
     const signed = createRegistryWriteClient({ fetch: server.fetch, getAccessToken: async () => TOKEN });
     expect(await signed.saveDraft({ projectId: PROJECT, key: "bad key!", body: "{}", ifMatch: server.etag() })).toMatchObject({ kind: "rejected", error: { code: "INVALID_INPUT", status: 0 } });
-    expect(await signed.saveDraft({ projectId: PROJECT, key: "k", body: "{}", ifMatch: "W/\"weak\"" })).toMatchObject({ kind: "rejected", error: { status: 0 } });
+    expect(await signed.saveDraft({ projectId: PROJECT, key: "k", body: "{}", ifMatch: `W/${server.etag()}` })).toMatchObject({ kind: "rejected", error: { code: "INVALID_INPUT", status: 0 } });
     expect(await signed.createProject({ key: "k", body: JSON.stringify({ slug: "abc-project", ownerId: "x" }) })).toMatchObject({ kind: "rejected", error: { code: "INVALID_INPUT", status: 0 } });
     expect(server.writes()).toHaveLength(0);
   });
@@ -84,6 +90,28 @@ describe("write client framing", () => {
     expect(server.writes()).toHaveLength(1);
     clock.now = 1_007_001;
     expect((await write.saveDraft({ projectId: PROJECT, key: "k3", body, ifMatch: server.etag() })).kind).toBe("ok");
+  });
+});
+
+describe.each(["strong", "weak"])("%s draft response header", (strength) => {
+  it("sends the JSON revision tag and rejects a competing save from the same base", async () => {
+    const { server, read, write } = setup({ payload: validPayload() }, undefined, strength === "weak");
+    const [head, draft] = await Promise.all([read.draftHead(PROJECT), read.draft(PROJECT)]);
+    const baseTag = server.etag();
+    expect(head).toMatchObject({ ok: true, etag: baseTag });
+    expect(draft).toMatchObject({ ok: true, etag: baseTag });
+    if (!head.ok || head.etag === null) throw new Error("Expected a confirmed draft revision");
+
+    const first = { projectId: PROJECT, key: "first", body: JSON.stringify(validPayload("1.0.0", "First editor")), ifMatch: head.etag };
+    const second = { ...first, key: "second", body: JSON.stringify(validPayload("1.0.0", "Second editor")) };
+    const results = await Promise.all([write.saveDraft(first), write.saveDraft(second)]);
+    const saved = results.findIndex((result) => result.kind === "ok");
+    expect(saved).toBeGreaterThanOrEqual(0);
+    expect(results[saved]).toMatchObject({ kind: "ok", etag: server.etag(), replayed: false });
+    expect(results[1 - saved]).toMatchObject({ kind: "rejected", error: { code: "PRECONDITION_FAILED", status: 412 } });
+    expect(server.writes().map((call) => call.headers["if-match"])).toEqual([baseTag, baseTag]);
+    expect(await write.saveDraft(saved === 0 ? first : second)).toMatchObject({ kind: "ok", etag: server.etag(), replayed: true });
+    expect(server.state.revision).toBe(2);
   });
 });
 
