@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 
 import { NEXUS_LOCAL_PORT, nexusLocalApi, nexusLocalOrigin } from "./local";
 
-type Status = "checking" | "connected" | "refused" | "unreachable";
+/** "unreadable": port 18080 answers, but the API gives this page no readable reply (app not deployed, or origin not allowed). */
+type Status = "checking" | "connected" | "unreadable" | "unreachable";
 
 const probe = (mode: RequestMode) => fetch(`${nexusLocalApi}/health`, {
   mode, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(3000),
@@ -22,11 +23,11 @@ export function NexusLocalStatus({ offline }: { offline?: string }) {
     try {
       if ((await probe("cors")).ok) return setStatus("connected");
     } catch {
-      // Down, blocked by the browser or refusing this origin: tell the last case apart below.
+      // Down, blocked by the browser, not fully started or refusing this origin: tell "something answers" apart below.
     }
     try {
       await probe("no-cors");
-      setStatus("refused");
+      setStatus("unreadable");
     } catch {
       setStatus("unreachable");
     }
@@ -43,12 +44,15 @@ export function NexusLocalStatus({ offline }: { offline?: string }) {
   return (
     <div className="space-y-3 rounded-card border border-amber-500/40 bg-surface p-4 text-sm leading-6" role="alert">
       <p className="font-medium">
-        {status === "refused" ? `本机 NEXUS 正在运行，但没有允许本页来源 ${page}。` : `无法连接本机 NEXUS（${nexusLocalOrigin}）。`}
+        {status === "unreadable" ? `本机 ${NEXUS_LOCAL_PORT} 端口有响应，但 NEXUS 接口没有返回本页可读取的结果。` : `无法连接本机 NEXUS（${nexusLocalOrigin}）。`}
       </p>
       <ol className="list-decimal space-y-1 pl-5">
-        {status === "refused" ? (
-          <li>启动前把 <code className="font-code">{page}</code> 加入环境变量 <code className="font-code">NEXUS_ALLOWED_ORIGINS</code>（多个来源用英文逗号分隔），然后重新运行 Start-NEXUS.cmd。</li>
-        ) : <>
+        {status === "unreadable" ? <>
+          <li>在新标签页打开 <a className="font-code underline" href={`${nexusLocalApi}/health`} rel="noreferrer" target="_blank">{nexusLocalApi}/health</a> 自查。</li>
+          <li>显示 404 或空白页：NEXUS 没有正常启动，常见于应用部署失败。查看 Start-NEXUS.cmd 窗口和日志里的错误，运行 Stop-NEXUS.cmd 后重新启动。</li>
+          <li>显示一段状态 JSON：NEXUS 已正常运行，但没有允许本页来源。启动前把 <code className="font-code">{page}</code> 加入环境变量 <code className="font-code">NEXUS_ALLOWED_ORIGINS</code>（多个来源用英文逗号分隔），然后重新运行 Start-NEXUS.cmd。</li>
+          <li>18080 端口也可能被别的程序占用；这时关掉那个程序再启动 NEXUS。</li>
+        </> : <>
           <li>启动本机 NEXUS：在 NEXUS 文件夹中双击 <code className="font-code">Start-NEXUS.cmd</code>，等窗口显示“NEXUS 已启动”后点“重新检测”。</li>
           <li>浏览器询问是否允许本网站“访问本地网络”或“本地网络设备”时，请选择“允许”。如果之前拒绝过，可在地址栏左侧的网站设置里改为允许。</li>
           <li>推荐使用最新版 Chrome 或 Edge。Safari 等浏览器可能直接拦截 HTTPS 页面访问本机 HTTP 地址。</li>

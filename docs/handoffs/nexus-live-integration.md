@@ -24,7 +24,7 @@ NEXUS 的 MySQL、SSM 后端（Tomcat WAR）和 Agent 都运行在使用者自�
 
 - 控制台构建固定存放在 `features/nexus-live/console/files/`，来源与逐文件 SHA-256 记录在 `features/nexus-live/console/manifest.json`：NEXUS 仓库分支 `claude/nexus-integration`，提交 `78b2ca9ff69d5e36e86394a4eeb20117db265a45`，构建命令 `NEXUS_API_ORIGIN=http://127.0.0.1:18080 NEXUS_BASE=/nexus/ npm --prefix web run build:direct`。`.gitattributes` 对该目录关闭换行转换，保证字节与清单一致。服务端每次首读文件都校验哈希，不一致则拒绝返回。
 - `app/nexus/[...resource]/route.ts` 在直连模式下：每个请求先检查 AIG 登录与 `canReadPrivateProject("nexus")`，否则 404；控制台页面路径返回清单中的 `index.html`，`assets/*` 只返回清单中的文件；`/nexus/api/*` 一律 404，AIG 服务端不处理任何业务请求。
-- 项目页和四门课答辩页仍以同源 iframe 嵌入 `/nexus/<模块>`，沿用 `nexus:aig:ready` / `aig:nexus:navigate` 消息切换模块。直连模式下页面先从浏览器探测 `http://127.0.0.1:18080/nexus/api/v1/health`，失败时显示中文引导：运行 `Start-NEXUS.cmd`、在 Chrome/Edge 的“访问本地网络”提示中选择允许、推荐 Chrome/Edge、端口说明；能连通但来源被拒时提示配置 `NEXUS_ALLOWED_ORIGINS`。控制台内部的请求失败也会显示 NEXUS 自带的中文引导。
+- 项目页和四门课答辩页仍以同源 iframe 嵌入 `/nexus/<模块>`，沿用 `nexus:aig:ready` / `aig:nexus:navigate` 消息切换模块。直连模式下页面先从浏览器探测 `http://127.0.0.1:18080/nexus/api/v1/health`，失败时显示中文引导：运行 `Start-NEXUS.cmd`、在 Chrome/Edge 的“访问本地网络”提示中选择允许、推荐 Chrome/Edge、端口说明；端口有响应但接口不可读时（浏览器无法区分应用未部署与来源被拒），引导打开 `/nexus/api/v1/health` 自查：404 或空白说明 NEXUS 未正常启动，返回状态 JSON 才是来源未放行，再提示配置 `NEXUS_ALLOWED_ORIGINS`。控制台内部的请求失败也会显示 NEXUS 自带的中文引导。
 - 端口固定 18080。`NEXUS_API_ORIGIN` 在 NEXUS 构建时编译进脚本，静态文件无法在运行时改端口，因此 AIG 不提供端口设置。启动器默认就是 18080；改过端口的使用者需改回，或直接打开本机 `http://127.0.0.1:<端口>/nexus/`。若以后需要可调端口，需 NEXUS 控制台先支持运行时读取来源，再重新构建并更新清单。
 
 ### CSP 与安全头
