@@ -1,5 +1,6 @@
 "use client";
 
+import { ExternalLink, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,9 @@ export function ProjectWorkbench({ modules, prefix, readyMessage, navigateMessag
   const [initial, setInitial] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  // Full screen only restyles the same frame, so the workbench keeps its page, session and in-flight work.
+  const [expanded, setExpanded] = useState(false);
+  const shell = useRef<HTMLDivElement>(null);
 
   const send = (path: string) => frame.current?.contentWindow?.postMessage(
     { type: navigateMessage, path }, window.location.origin,
@@ -53,6 +57,20 @@ export function ProjectWorkbench({ modules, prefix, readyMessage, navigateMessag
   }
 
   useEffect(() => {
+    if (!expanded) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setExpanded(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = overflow; window.removeEventListener("keydown", onKey); };
+  }, [expanded]);
+
+  // Bring a newly opened workbench fully into view instead of leaving it half below the fold.
+  useEffect(() => {
+    if (initial) shell.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [initial]);
+
+  useEffect(() => {
     if (!initial || status !== "loading") return;
     const timeout = window.setTimeout(() => setStatus("unavailable"), 20_000);
     return () => window.clearTimeout(timeout);
@@ -70,12 +88,28 @@ export function ProjectWorkbench({ modules, prefix, readyMessage, navigateMessag
           </div>
         ))}
       </div>
-      {initial ? <>
-        <p className="text-caption" role="status">
-          {status === "ready" ? "工作台已连接，请使用 NEXUS 账号登录。" : status === "loading" ? "正在连接工作台…" : "工作台暂时不可用，再选一次模块可重试。"}
-        </p>
+      {initial ? <div
+        className={expanded
+          ? "fixed inset-0 z-[100] flex flex-col bg-background"
+          : "flex scroll-mt-20 flex-col overflow-hidden rounded-card border border-border/25"}
+        ref={shell}
+      >
+        <div className="flex flex-wrap items-center gap-2 border-b border-border/25 bg-surface px-3 py-2">
+          <p className="mr-auto text-caption" role="status">
+            {status === "ready" ? "工作台已连接，请使用 NEXUS 账号登录。" : status === "loading" ? "正在连接工作台…" : "工作台暂时不可用，再选一次模块可重试。"}
+          </p>
+          <Button onClick={() => setExpanded(value => !value)} size="sm" type="button" variant="outline">
+            {expanded ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
+            {expanded ? "退出全屏（Esc）" : "全屏"}
+          </Button>
+          <Button asChild size="sm" variant="ghost">
+            <a href={prefix + (active ?? initial)} rel="noopener" target="_blank" title="在新标签页单独打开，需要重新登录 NEXUS">
+              <ExternalLink aria-hidden className="size-4" />新标签页打开
+            </a>
+          </Button>
+        </div>
         <iframe
-          className="h-[min(85dvh,68rem)] min-h-[32rem] w-full rounded-card border border-border/25 bg-white"
+          className={expanded ? "min-h-0 w-full flex-1 bg-white" : "h-[calc(100dvh-8rem)] min-h-[32rem] w-full bg-white"}
           onLoad={() => {
             if (frame.current?.contentDocument?.contentType === "text/plain") setStatus("unavailable");
           }}
@@ -84,7 +118,7 @@ export function ProjectWorkbench({ modules, prefix, readyMessage, navigateMessag
           src={prefix + initial}
           title="课程工作台"
         />
-      </> : null}
+      </div> : null}
     </section>
   );
 }
