@@ -10,7 +10,8 @@ export const NEXUS_PROJECT_SLUG = "nexus";
 
 function canShowNexus(project: { slug: string; visibility: string; roles: readonly string[] }) {
   return project.slug !== NEXUS_PROJECT_SLUG
-    || (project.visibility === "PRIVATE" && project.roles.includes("OWNER"));
+    // Private to its project members: the Registry only returns projects the viewer actively belongs to.
+    || (project.visibility === "PRIVATE" && project.roles.length > 0);
 }
 
 type RegistryCard = NonNullable<Awaited<ReturnType<typeof listRegistryProjectCards>>["items"][number]>;
