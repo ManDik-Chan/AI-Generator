@@ -40,9 +40,9 @@ describe("Registry source for the Projects dashboard", () => {
 
   it("authorizes runtime by direct private slug without loading draft content", async () => {
     mocks.bySlug.mockResolvedValueOnce(summary).mockResolvedValueOnce({ ...summary, visibility: "PUBLIC" })
-      .mockResolvedValueOnce({ ...summary, roles: ["VIEWER"] })
+      .mockResolvedValueOnce({ ...summary, roles: ["VIEWER"] }).mockResolvedValueOnce({ ...summary, roles: [] })
       .mockResolvedValueOnce(undefined).mockRejectedValueOnce(new RegistryProtocolError("FORBIDDEN", 403));
-    for (const authorized of [true, false, false, false, false]) expect(await canReadPrivateProject("nexus")).toBe(authorized);
+    for (const authorized of [true, false, true, false, false, false]) expect(await canReadPrivateProject("nexus")).toBe(authorized);
     expect(mocks.bySlug).toHaveBeenCalledWith("token-a", "nexus", false);
     expect(mocks.list).not.toHaveBeenCalled();
   });
