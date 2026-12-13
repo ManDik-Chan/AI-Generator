@@ -2,7 +2,7 @@
   "source": {
     "repository": "NEXUS (Finaltest)",
     "branch": "claude/nexus-integration",
-    "commit": "e970c040a39d02d82df00ae2b5dc9216b4c1bd2b",
+    "commit": "dc7b911d028be017f49251a1dccfcaafc8a237a3",
     "command": "npm --prefix web run build:direct",
     "env": {
       "NEXUS_API_ORIGIN": "http://127.0.0.1:18080",
@@ -37,14 +37,14 @@
       "sha256": "8330490a01c60c196eae00b823de8102275aaa5862e7b76a7af21b8745338928"
     },
     {
-      "path": "assets/index-C6K3RTm_.js",
-      "bytes": 246430,
-      "sha256": "bb0d580584a775208d23ce0bdfebcb3b97d1071184f2e7f26e45f9dbf84c0e5c"
+      "path": "assets/index-6PZeQG6K.css",
+      "bytes": 224709,
+      "sha256": "700af6049a86050419d84b34b4789b3b2095746c79c13c909bac937b04f9c1ac"
     },
     {
-      "path": "assets/index-DWPC7n0T.css",
-      "bytes": 224682,
-      "sha256": "2b711ed92503d7c41b4893b54c7e83ecba7db40c7c44d11456b096365b27d63f"
+      "path": "assets/index-CqFGeVQ7.js",
+      "bytes": 246953,
+      "sha256": "14b6e4ec7d5fb171db842ad63dea592d3b9d1aeb385e52bbafea3fb0bc03754f"
     },
     {
       "path": "assets/noto-sans-sc-000-CuaFkS0Z.woff2",
@@ -554,7 +554,7 @@
     {
       "path": "index.html",
       "bytes": 656,
-      "sha256": "87e7ce63fecbebc712a74435793f40f7b56a95e79aa27b5d6eda413c21621a0c"
+      "sha256": "5b10e22df6611c1b3fa9411a1a18590050a16f9189d478c7eff4e0a13623f57f"
     }
   ]
 }
