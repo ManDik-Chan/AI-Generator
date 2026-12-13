@@ -2,7 +2,7 @@
   "source": {
     "repository": "NEXUS (Finaltest)",
     "branch": "claude/nexus-integration",
-    "commit": "62fdaec2140d487d2abac8680f838ecdce6e9d38",
+    "commit": "e970c040a39d02d82df00ae2b5dc9216b4c1bd2b",
     "command": "npm --prefix web run build:direct",
     "env": {
       "NEXUS_API_ORIGIN": "http://127.0.0.1:18080",
@@ -17,9 +17,9 @@
       "sha256": "5e5c9ed90ffb3aec5f4e3a0140a8d7a91ae39b5854478570b03c35d0e8e97c89"
     },
     {
-      "path": "assets/TechnicalView-BOqSvDIy.js",
-      "bytes": 42582,
-      "sha256": "a564b6c5abd09052bfd909d702302200e860c3c371aa1f976388fe917c464eda"
+      "path": "assets/TechnicalView-DQfWvBHD.js",
+      "bytes": 42581,
+      "sha256": "c1ba0f407202716f7c0dab0b949d9cb5dfab27d0fcdfa76dd9424d38abf54da0"
     },
     {
       "path": "assets/TechnicalView-zaJtHRyE.css",
@@ -27,9 +27,9 @@
       "sha256": "886aad556bf92c3c0f3cc30bf82aa2c90c894821976df74590f6262723e3af66"
     },
     {
-      "path": "assets/_plugin-vue_export-helper-B1hx_z02.js",
-      "bytes": 237596,
-      "sha256": "9997a3d3169a2389fed50a875f5dd70cee765d2774ae4b776c4900ce75c0343d"
+      "path": "assets/_plugin-vue_export-helper-D0z6FsBF.js",
+      "bytes": 238221,
+      "sha256": "2948024e699136a24223e1b7242322c588f16199bc0e35862443eadf6617a2b0"
     },
     {
       "path": "assets/figtree-latin-CEHu_veL.woff2",
@@ -37,14 +37,14 @@
       "sha256": "8330490a01c60c196eae00b823de8102275aaa5862e7b76a7af21b8745338928"
     },
     {
-      "path": "assets/index-CPoq6BIk.css",
-      "bytes": 223023,
-      "sha256": "9192508c7552278beb5c281046636763a8b07cb849f9d1b1d28190bacaa55714"
+      "path": "assets/index-C6K3RTm_.js",
+      "bytes": 246430,
+      "sha256": "bb0d580584a775208d23ce0bdfebcb3b97d1071184f2e7f26e45f9dbf84c0e5c"
     },
     {
-      "path": "assets/index-CiVUra_W.js",
-      "bytes": 240444,
-      "sha256": "7d7e423ec5d19ecb4253027d5ef90035457601cfe0ee0746c387c64d2127514a"
+      "path": "assets/index-DWPC7n0T.css",
+      "bytes": 224682,
+      "sha256": "2b711ed92503d7c41b4893b54c7e83ecba7db40c7c44d11456b096365b27d63f"
     },
     {
       "path": "assets/noto-sans-sc-000-CuaFkS0Z.woff2",
@@ -554,7 +554,7 @@
     {
       "path": "index.html",
       "bytes": 656,
-      "sha256": "276380ba65336b369eceff132a5790d01ccd19c46b43fa2b45ee49216fde1a19"
+      "sha256": "87e7ce63fecbebc712a74435793f40f7b56a95e79aa27b5d6eda413c21621a0c"
     }
   ]
 }
