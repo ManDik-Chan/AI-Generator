@@ -2,7 +2,7 @@
   "source": {
     "repository": "NEXUS (Finaltest)",
     "branch": "claude/nexus-integration",
-    "commit": "0826ade77ec6bcc393f927e1aaff8f3729c57eff",
+    "commit": "9681dffccefeceedbca0f0536abf2d215f93bf2e",
     "command": "npm --prefix web run build:direct",
     "env": {
       "NEXUS_API_ORIGIN": "http://127.0.0.1:18080",
@@ -17,14 +17,14 @@
       "sha256": "5e5c9ed90ffb3aec5f4e3a0140a8d7a91ae39b5854478570b03c35d0e8e97c89"
     },
     {
-      "path": "assets/TechnicalView-ukXE7dgZ.js",
-      "bytes": 42581,
-      "sha256": "415599449881ffebda45bf86702ab52b5640d3838bac36aea0f5898fb7d214da"
+      "path": "assets/TechnicalView-Bx3Hr1Ga.js",
+      "bytes": 42589,
+      "sha256": "45e0dd57b5fe01a9460c8dd929963d52631a20c3e4ff0720081c662456cb1a71"
     },
     {
-      "path": "assets/TechnicalView-zaJtHRyE.css",
+      "path": "assets/TechnicalView-D5bk2p4z.css",
       "bytes": 2749,
-      "sha256": "886aad556bf92c3c0f3cc30bf82aa2c90c894821976df74590f6262723e3af66"
+      "sha256": "5683d96165a906919c3fe1c98303b1fe30c033f3a44e2de1c8a1b37bd39d5b0e"
     },
     {
       "path": "assets/_plugin-vue_export-helper-Dq0mXKnI.js",
@@ -37,14 +37,14 @@
       "sha256": "8330490a01c60c196eae00b823de8102275aaa5862e7b76a7af21b8745338928"
     },
     {
-      "path": "assets/index-Dr0IPGl2.css",
+      "path": "assets/index-B_CE2nq1.css",
       "bytes": 224770,
-      "sha256": "5ef273fa9d0724be25b1b933140cf6f576d1aa2a12cd4797866f95140acca258"
+      "sha256": "0c1eb28dfff855f152264d83e62f34452948bbfe40a7e38e6b4831c55d11aa64"
     },
     {
-      "path": "assets/index-Qy4vcPzJ.js",
-      "bytes": 248279,
-      "sha256": "70c308aa48a78bae4687196db428c890477b8e6a61db3e4e7283f25c3fe64a96"
+      "path": "assets/index-htfaoTlo.js",
+      "bytes": 248397,
+      "sha256": "7e7aa9f48b6953ec628c8b1d21642647ec0773340a99525ff4dfbe8667f0837b"
     },
     {
       "path": "assets/noto-sans-sc-000-CuaFkS0Z.woff2",
@@ -554,7 +554,7 @@
     {
       "path": "index.html",
       "bytes": 656,
-      "sha256": "c474b65ac9319ccaaca281c18a7fe97c0ed48d09bd22fa8e63bf1fc6d32a81a1"
+      "sha256": "6bf034389d43b87b27caa5ca3d613ab5f34ff9c4cba57efd7b244852ac450761"
     }
   ]
 }

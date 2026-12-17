@@ -26,7 +26,7 @@ afterEach(() => {
 
 describe("hosted NEXUS console", () => {
   it("records the exact build it serves", () => {
-    expect(manifest.source.commit).toBe("0826ade77ec6bcc393f927e1aaff8f3729c57eff");
+    expect(manifest.source.commit).toBe("9681dffccefeceedbca0f0536abf2d215f93bf2e");
     expect(manifest.source.env).toEqual({ NEXUS_API_ORIGIN: "http://127.0.0.1:18080", NEXUS_BASE: "/nexus/" });
     expect(listed(root).sort()).toEqual(manifest.files.map(file => file.path).sort());
     for (const file of manifest.files) {
