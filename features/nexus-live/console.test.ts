@@ -26,13 +26,17 @@ afterEach(() => {
 
 describe("hosted NEXUS console", () => {
   it("records the exact build it serves", () => {
-    expect(manifest.source.commit).toBe("9681dffccefeceedbca0f0536abf2d215f93bf2e");
+    expect(manifest.source.commit).toBe("b57568b63918e4996b19750821dfc7196ff7c31b");
     expect(manifest.source.env).toEqual({ NEXUS_API_ORIGIN: "http://127.0.0.1:18080", NEXUS_BASE: "/nexus/" });
     expect(listed(root).sort()).toEqual(manifest.files.map(file => file.path).sort());
     for (const file of manifest.files) {
       expect(createHash("sha256").update(readFileSync(join(root, file.path))).digest("hex"), file.path).toBe(file.sha256);
     }
-    expect(readFileSync(join(root, script), "utf8")).toContain("http://127.0.0.1:18080");
+    const bundle = readFileSync(join(root, script), "utf8");
+    expect(bundle).toContain("http://127.0.0.1:18080");
+    for (const action of "ABCDEFGH") expect(bundle).toContain(`lora_${action}`);
+    expect(bundle).toContain("check_capacity");
+    expect(bundle).toContain("目标容量未通过复核");
   });
 
   it("allows the console to reach only the fixed local backend in direct mode", () => {
