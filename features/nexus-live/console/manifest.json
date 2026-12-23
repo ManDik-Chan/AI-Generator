@@ -1,8 +1,8 @@
 {
   "source": {
     "repository": "NEXUS (Finaltest)",
-    "branch": "claude/nexus-integration",
-    "commit": "9681dffccefeceedbca0f0536abf2d215f93bf2e",
+    "branch": "codex/nexus-lora-planner",
+    "commit": "b57568b63918e4996b19750821dfc7196ff7c31b",
     "command": "npm --prefix web run build:direct",
     "env": {
       "NEXUS_API_ORIGIN": "http://127.0.0.1:18080",
@@ -17,14 +17,14 @@
       "sha256": "5e5c9ed90ffb3aec5f4e3a0140a8d7a91ae39b5854478570b03c35d0e8e97c89"
     },
     {
-      "path": "assets/TechnicalView-Bx3Hr1Ga.js",
+      "path": "assets/TechnicalView-D7aOis2I.js",
       "bytes": 42589,
-      "sha256": "45e0dd57b5fe01a9460c8dd929963d52631a20c3e4ff0720081c662456cb1a71"
+      "sha256": "31787ff1af9c438345ae424aaeb9854a9cf76b6364ac359c999ce4f0b33d103b"
     },
     {
-      "path": "assets/TechnicalView-D5bk2p4z.css",
+      "path": "assets/TechnicalView-DP6MO5zT.css",
       "bytes": 2749,
-      "sha256": "5683d96165a906919c3fe1c98303b1fe30c033f3a44e2de1c8a1b37bd39d5b0e"
+      "sha256": "1906822fc8bbf3587fb4031ff9a42ee72e9a47f5510ec909929d74852d7ed393"
     },
     {
       "path": "assets/_plugin-vue_export-helper-Dq0mXKnI.js",
@@ -37,14 +37,14 @@
       "sha256": "8330490a01c60c196eae00b823de8102275aaa5862e7b76a7af21b8745338928"
     },
     {
-      "path": "assets/index-B_CE2nq1.css",
+      "path": "assets/index--WXtcM25.css",
       "bytes": 224770,
-      "sha256": "0c1eb28dfff855f152264d83e62f34452948bbfe40a7e38e6b4831c55d11aa64"
+      "sha256": "f4a16f4b3fbc44debfe8881026fb1ad7f0cae40cbbbf48625c6f4452834eacfb"
     },
     {
-      "path": "assets/index-htfaoTlo.js",
-      "bytes": 248397,
-      "sha256": "7e7aa9f48b6953ec628c8b1d21642647ec0773340a99525ff4dfbe8667f0837b"
+      "path": "assets/index-D5L2BtrO.js",
+      "bytes": 250004,
+      "sha256": "7cd22d026c9fe9c8b6edeca54a9640032999369015c7c677b4152c7eec24e38a"
     },
     {
       "path": "assets/noto-sans-sc-000-CuaFkS0Z.woff2",
@@ -554,7 +554,7 @@
     {
       "path": "index.html",
       "bytes": 656,
-      "sha256": "6bf034389d43b87b27caa5ca3d613ab5f34ff9c4cba57efd7b244852ac450761"
+      "sha256": "a1753c24f00a6ba7b77f5de3cdc23f3752fd33e07844d4510ae38f7b8739758e"
     }
   ]
 }
